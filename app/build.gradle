@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Kept beside the project and out of git. Without it, release builds stay unsigned
+def signing = new Properties()
+def signingFile = rootProject.file('signing.properties')
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace = 'app.suishouyi'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'app.suishouyi'
+        minSdk = 26
+        // 37 would ask for a permission before anything on the local network is reachable
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1.0'
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    if (signingFile.exists()) {
+        signingConfigs {
+            release {
+                storeFile = rootProject.file(signing['file'])
+                storePassword = signing['password']
+                keyAlias = signing['alias']
+                keyPassword = signing['password']
+            }
+        }
+        buildTypes.release.signingConfig = signingConfigs.release
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = '1500m'
+            maxParallelForks = 3
+        }
+    }
+    lint {
+        // The only language is Chinese, so texts live where they are used
+        disable 'HardcodedText', 'SetTextI18n'
+        // See targetSdk above
+        disable 'OldTargetApi', 'GradleDependency'
+        // The style of all fields turns autofill off
+        disable 'Autofill'
+        warningsAsErrors = true
+    }
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+}

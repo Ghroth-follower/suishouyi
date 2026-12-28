@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+# Has to stay as PuriPuly wrote it
+app/src/main/resources/puripuly/** -text
+app/src/test/resources/upstream.json -text
