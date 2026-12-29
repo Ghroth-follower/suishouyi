@@ -47,6 +47,17 @@ public class SpeechTest {
         assertFalse(form(free, "zh-CN").contains("language"));
     }
 
+    /** Its reference knows no other field, and the answer is the one from there. */
+    @Test
+    public void deepSeekOnlyGetsTheSound() throws Exception {
+        Speech speech = Speech.known(Speech.Kind.DEEPSEEK, "sk-1", false);
+        assertEquals("https://api.deepseek.com/v1/tools/asr", speech.url);
+        assertEquals("--B\r\nContent-Disposition: form-data; name=\"file\"; filename=\"speech.wav\"\r\nContent-Type: audio/wav\r\n\r\nWAV\r\n"
+                + "--B--\r\n", form(speech, "zh-CN"));
+        assertEquals("上海今天天气怎么样？", read(Speech.Kind.DEEPSEEK,
+                "{\"request_id\":\"...\",\"text\":\"上海今天天气怎么样？\",\"duration_ms\":3200}"));
+    }
+
     /** The example of Alibaba's reference, with the recording in place of an address. */
     @Test
     public void qwenIsAskedAsDocumented() throws Exception {

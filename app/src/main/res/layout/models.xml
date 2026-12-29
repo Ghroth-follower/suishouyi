@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- More models than anybody wants to read. The first focus stays off the field and its keyboard,
+     and the dialog takes all the height there is, so it does not jump while the user searches -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:minHeight="2000dp"
+    android:orientation="vertical">
+
+    <EditText
+        android:id="@+id/search"
+        style="@style/Field"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="8dp"
+        android:hint="搜索，例如 flash"
+        android:imeOptions="actionDone"
+        android:inputType="textVisiblePassword|textNoSuggestions"
+        android:maxLines="1" />
+
+    <ListView
+        android:id="@+id/models"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:choiceMode="singleChoice"
+        android:divider="@null" />
+
+    <TextView
+        android:id="@+id/none"
+        style="@style/Note"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="24dp"
+        android:text="没有找到，换个词试试" />
+</LinearLayout>

@@ -12,18 +12,18 @@ import java.net.URL;
 /** One request, which another thread may cancel. */
 final class Http {
     private static final int CONNECT_MS = 8000;
-    private static final int LONGEST = 1 << 20;
+    private static final int LONGEST = 1 << 22;
     static final String AGENT = "Suishouyi/" + BuildConfig.VERSION_NAME;
 
-    interface Reader {
-        String read(int status, byte[] body) throws Failure;
+    interface Reader<T> {
+        T read(int status, byte[] body) throws Failure;
     }
 
     private HttpURLConnection connection;
     private boolean cancelled;
     private boolean finished;
 
-    String ask(Service.Outgoing out, int millis, Reader reader) throws Failure {
+    <T> T ask(Service.Outgoing out, int millis, Reader<T> reader) throws Failure {
         for (int i = 0; i < out.key.length(); i++) {
             if (out.key.charAt(i) <= ' ' || out.key.charAt(i) > '~') {
                 throw new Failure(Failure.Why.SETUP, 0, "密钥里有空格或中文等不能用的字符，请重新粘贴");
@@ -42,13 +42,15 @@ final class Http {
             connection.setReadTimeout(millis);
             // A key never follows to another address
             connection.setInstanceFollowRedirects(false);
-            connection.setRequestMethod("POST");
-            connection.setRequestProperty("Content-Type", out.type);
             connection.setRequestProperty("User-Agent", AGENT);
             if (!out.key.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + out.key);
-            connection.setDoOutput(true);
-            try (OutputStream stream = connection.getOutputStream()) {
-                stream.write(out.body);
+            if (out.body != null) {
+                connection.setRequestMethod("POST");
+                connection.setRequestProperty("Content-Type", out.type);
+                connection.setDoOutput(true);
+                try (OutputStream stream = connection.getOutputStream()) {
+                    stream.write(out.body);
+                }
             }
             int status = connection.getResponseCode();
             InputStream stream = status < 400 ? connection.getInputStream() : connection.getErrorStream();

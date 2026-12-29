@@ -2,6 +2,7 @@ package app.suishouyi;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.os.Build;
@@ -38,6 +39,16 @@ final class Ui {
                     | WindowInsets.Type.displayCutout());
             root.setPadding(taken.left, taken.top, taken.right, taken.bottom);
             return WindowInsets.CONSUMED;
+        });
+    }
+
+    /** The same for a dialog so high that the keyboard would cover its end and the buttons. */
+    static void aboveKeyboard(Dialog dialog) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return;
+        View content = dialog.findViewById(android.R.id.content);
+        dialog.getWindow().getDecorView().setOnApplyWindowInsetsListener((whole, insets) -> {
+            content.setPadding(0, 0, 0, insets.getInsets(WindowInsets.Type.ime()).bottom);
+            return whole.onApplyWindowInsets(insets);
         });
     }
 

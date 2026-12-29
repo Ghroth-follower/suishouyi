@@ -29,7 +29,10 @@ final class Fakes {
     /** A chat service on this machine. */
     static final class Chat implements Closeable {
         interface Reply {
-            /** Status and body, a space between. May take its time. Uploads come as a text of their bytes. */
+            /**
+             * Status and body, a space between. May take its time. Uploads come as a text of their
+             * bytes, and what is only fetched as "GET" with its path.
+             */
             String to(int number, Object request) throws Exception;
         }
 
@@ -84,7 +87,8 @@ final class Fakes {
                     }
                     byte[] body = new byte[length];
                     for (int at = 0; at < length; ) at += in.read(body, at, length - at);
-                    Object request = head.contains("application/json") ? Json.parse(body)
+                    Object request = head.startsWith("GET ") ? head.substring(0, head.indexOf(" HTTP/"))
+                            : head.contains("application/json") ? Json.parse(body)
                             : new String(body, StandardCharsets.ISO_8859_1);
                     int number;
                     synchronized (requests) {

@@ -10,7 +10,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
-import java.util.Arrays;
+import java.util.Collections;
 
 /** Every change is kept at once, there is nothing to save. */
 public final class SettingsActivity extends Activity implements Engine.Watcher {
@@ -27,29 +27,26 @@ public final class SettingsActivity extends Activity implements Engine.Watcher {
             "密钥在 openrouter.ai 创建，按用量付费。手机要能连上 OpenRouter。",
             "硅基流动、火山方舟、智谱等服务，或者电脑上的 Ollama 都可以。"};
     private static final Speech.Kind[] EARS = Speech.Kind.values();
-    private static final String[] EAR_NAMES = {"手机自带（不用密钥）", "通义千问（阿里云百炼）", "OpenAI", "OpenRouter",
-            "硅基流动（SenseVoice，免费）", "其他（兼容 OpenAI 的接口）"};
+    private static final String[] EAR_NAMES = {"手机自带（不用密钥）", "DeepSeek", "通义千问（阿里云百炼）", "OpenAI",
+            "OpenRouter", "硅基流动（SenseVoice，免费）", "其他（兼容 OpenAI 的接口）"};
     private static final String[] EAR_NOTES = {
             "不少国产手机不让别的应用用自带的识别。用不了就在上面换一个。",
+            "能听中文、粤语、英语、日语、韩语等 21 种语言。密钥在 platform.deepseek.com 创建，按用量付费。",
             "Qwen-Audio 3.1 ASR，PuriPuly 建议国内用户用这一家。密钥在阿里云百炼控制台创建，按用量付费。",
             "GPT Transcribe。密钥在 platform.openai.com 创建，按用量付费。手机要能连上 OpenAI。",
             "Qwen-Audio 3.1 ASR。密钥在 openrouter.ai 创建，按用量付费。手机要能连上 OpenRouter。",
             "能听中文、粤语、英语、日语和韩语，目前免费。密钥在 cloud.siliconflow.cn 创建。",
             "带 /audio/transcriptions 的服务都可以，包括自己电脑上的。"};
-    private static final String[] ROUTES = {Service.GEMMA, Service.DEEPSEEK, Service.LUNA};
-    private static final String[] ROUTE_NAMES = {"Gemma 4", "DeepSeek V4.1 Flash", "GPT-6 Luna"};
     private static final int[] LINES = {0, 4, 8, 16};
     private static final int[] MINUTES = {1, 10, 30, 120};
 
     private Engine engine;
     private Store store;
     private EditText key;
-    private EditText model;
     private EditText base;
     private EditText extra;
     private EditText speechBase;
     private EditText speechKey;
-    private EditText speechModel;
     private Speech.Kind ear;
     private boolean filling;
 
@@ -63,11 +60,9 @@ public final class SettingsActivity extends Activity implements Engine.Watcher {
         findViewById(R.id.back).setOnClickListener(view -> finish());
 
         key = findViewById(R.id.key);
-        model = findViewById(R.id.model);
         base = findViewById(R.id.base);
         extra = findViewById(R.id.extra);
         keep(key, "key");
-        keep(model, "model");
         keep(base, "base");
         keep(extra, "extra");
         findViewById(R.id.key_show).setOnClickListener(view -> hideKey(key, R.id.key_show, isShown(key)));
@@ -76,7 +71,8 @@ public final class SettingsActivity extends Activity implements Engine.Watcher {
                     store.setKind(KINDS[index]);
                     showService();
                 }));
-        findViewById(R.id.variant).setOnClickListener(view -> pickVariant());
+        findViewById(R.id.region).setOnClickListener(view -> pickRegion());
+        findViewById(R.id.model).setOnClickListener(view -> pickModel());
         findViewById(R.id.test).setOnClickListener(view -> {
             tell(R.id.test_result, "正在翻译…", true);
             engine.test((result, good) -> tell(R.id.test_result, result, good));
@@ -84,10 +80,8 @@ public final class SettingsActivity extends Activity implements Engine.Watcher {
 
         speechBase = findViewById(R.id.speech_base);
         speechKey = findViewById(R.id.speech_key);
-        speechModel = findViewById(R.id.speech_model);
         keepSpeech(speechBase, "base");
         keepSpeech(speechKey, "key");
-        keepSpeech(speechModel, "model");
         findViewById(R.id.speech_key_show).setOnClickListener(view ->
                 hideKey(speechKey, R.id.speech_key_show, isShown(speechKey)));
         findViewById(R.id.speech).setOnClickListener(view -> Ui.pick(this, "语音识别", EAR_NAMES,
@@ -96,6 +90,7 @@ public final class SettingsActivity extends Activity implements Engine.Watcher {
                     showSpeech();
                 }));
         findViewById(R.id.speech_region).setOnClickListener(view -> pickRegion());
+        findViewById(R.id.speech_model).setOnClickListener(view -> pickSpeechModel());
         showService();
 
         findViewById(R.id.source).setOnClickListener(view -> pickSource());
@@ -186,26 +181,22 @@ public final class SettingsActivity extends Activity implements Engine.Watcher {
         ((TextView) findViewById(R.id.service_note)).setText(NOTES[kind.ordinal()]);
         filling = true;
         key.setText(store.get(Store.of(kind, "key"), ""));
-        model.setText(store.get(Store.of(kind, "model"), ""));
         base.setText(store.get(Store.of(kind, "base"), ""));
         extra.setText(store.get(Store.of(kind, "extra"), ""));
         filling = false;
         hideKey(key, R.id.key_show, true);
         ((TextView) findViewById(R.id.key_label)).setText(custom ? "密钥，本地服务可不填" : "密钥");
-        ((TextView) findViewById(R.id.model_label)).setText(custom ? "模型，照服务商文档里的名字填" : "模型，留空就用默认的");
-        model.setHint(Store.defaultModel(kind));
         Ui.show(findViewById(R.id.base_part), custom);
         Ui.show(findViewById(R.id.extra_part), custom);
         Ui.show(findViewById(R.id.key_part), kind != Service.Kind.INDEX);
-        Ui.show(findViewById(R.id.model_part), custom || kind == Service.Kind.DEEPSEEK || kind == Service.Kind.QWEN);
         Ui.show(findViewById(R.id.test_result), false);
-        TextView variant = findViewById(R.id.variant);
-        Ui.show(variant, kind == Service.Kind.QWEN || kind == Service.Kind.OPENROUTER);
-        if (kind == Service.Kind.QWEN) {
-            showRegion(variant);
-        } else if (kind == Service.Kind.OPENROUTER) {
-            Ui.row(variant, "模型", ROUTE_NAMES[Arrays.asList(ROUTES).indexOf(store.model(kind))]);
-        }
+        TextView region = findViewById(R.id.region);
+        Ui.show(region, kind == Service.Kind.QWEN);
+        showRegion(region);
+        TextView model = findViewById(R.id.model);
+        String chosen = store.model(kind);
+        Ui.show(model, custom || !Models.known(kind).isEmpty());
+        Ui.row(model, "模型", chosen.isEmpty() ? "没选，点这里选" : Models.known(kind).getOrDefault(chosen, chosen));
         showSpeech();
     }
 
@@ -221,16 +212,17 @@ public final class SettingsActivity extends Activity implements Engine.Watcher {
         filling = true;
         speechBase.setText(store.get(Store.of(ear, "base"), ""));
         speechKey.setText(store.get(Store.of(ear, "key"), ""));
-        speechModel.setText(store.get(Store.of(ear, "model"), ""));
         filling = false;
         hideKey(speechKey, R.id.speech_key_show, true);
         ((TextView) findViewById(R.id.speech_key_label)).setText(custom ? "密钥，本地服务可不填" : "密钥");
         Ui.show(findViewById(R.id.speech_base_part), custom);
         Ui.show(findViewById(R.id.speech_key_part), ear != Speech.Kind.PHONE && !shared);
-        Ui.show(findViewById(R.id.speech_model_part), custom);
         TextView region = findViewById(R.id.speech_region);
         Ui.show(region, ear == Speech.Kind.QWEN && !shared);
         showRegion(region);
+        TextView model = findViewById(R.id.speech_model);
+        Ui.show(model, custom);
+        Ui.row(model, "模型", store.speechModel().isEmpty() ? "没选，自己电脑上的服务可以不选" : store.speechModel());
     }
 
     private void showRegion(TextView row) {
@@ -244,16 +236,22 @@ public final class SettingsActivity extends Activity implements Engine.Watcher {
         });
     }
 
-    private void pickVariant() {
+    private void pickModel() {
         Service.Kind kind = store.kind();
-        if (kind == Service.Kind.QWEN) {
-            pickRegion();
-        } else {
-            Ui.pick(this, "模型", ROUTE_NAMES, Arrays.asList(ROUTES).indexOf(store.model(kind)), index -> {
-                store.set(Store.of(kind, "model"), ROUTES[index]);
-                showService();
-            });
-        }
+        // OpenRouter needs more than a name, so only those that are prepared
+        ModelPicker.Source source = kind == Service.Kind.OPENROUTER ? null : store::models;
+        new ModelPicker(this, Models.known(kind), store.model(kind), false, source, model -> {
+            // Whoever takes the usual one gets the next version's as well
+            store.set(Store.of(kind, "model"), model.equals(Store.defaultModel(kind)) ? "" : model);
+            showService();
+        }).show();
+    }
+
+    private void pickSpeechModel() {
+        new ModelPicker(this, Collections.emptyMap(), store.speechModel(), true, store::speechModels, model -> {
+            store.set(Store.of(Speech.Kind.CUSTOM, "model"), model);
+            showSpeech();
+        }).show();
     }
 
     /** Not a password field, because some phones refuse to paste into those. */

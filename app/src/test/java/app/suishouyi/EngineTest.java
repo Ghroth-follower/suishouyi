@@ -245,8 +245,10 @@ public class EngineTest {
         assertEquals("附加参数不对，请到设置里检查", problem());
         store.set("CUSTOM.extra", "");
         store.set("CUSTOM.model", " ");
-        assertEquals("还没填模型名，请到设置里填", problem());
+        assertEquals("还没选模型，请到设置里选", problem());
         store.set("CUSTOM.model", "m");
+        store.set("CUSTOM.base", " ");
+        assertEquals("还没填接口地址，请到设置里填", problem());
         store.set("CUSTOM.base", "not an address");
         assertEquals("接口地址不对，请到设置里检查", problem());
         store.set("CUSTOM.base", "http://api.example.com/v1");

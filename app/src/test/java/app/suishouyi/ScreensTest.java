@@ -8,11 +8,15 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Insets;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ListView;
@@ -32,6 +36,10 @@ import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 /** Both screens on the framework itself. Leaves pictures of them in build/screens. */
 @RunWith(RobolectricTestRunner.class)
@@ -41,11 +49,14 @@ public class ScreensTest {
     private Fakes.Vrchat vrchat;
     private Fakes.Chat chat;
     private Engine engine;
+    /** What the service says when it is asked for its models. */
+    private volatile String models = "404 {}";
 
     @Before
     public void start() throws Exception {
         vrchat = new Fakes.Vrchat();
         chat = new Fakes.Chat((number, request) -> {
+            if (request.equals("GET /v1/models")) return models;
             String text = Fakes.Chat.user(request);
             text = text.substring(text.lastIndexOf("<input>"));
             if (text.contains("卡")) return "503 {}";
@@ -66,7 +77,10 @@ public class ScreensTest {
     }
 
     static void picture(Activity activity, String name) throws Exception {
-        View root = activity.getWindow().getDecorView();
+        picture(activity.getWindow().getDecorView(), name);
+    }
+
+    private static void picture(View root, String name) throws Exception {
         Bitmap bitmap = Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(bitmap));
         File file = new File("build/screens/" + RuntimeEnvironment.getApiLevel() + "-" + name + ".png");
@@ -152,6 +166,9 @@ public class ScreensTest {
         }
         try (ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup()) {
             picture(controller.get(), "settings-dark-large");
+            models = "200 " + ModelsTest.list(ModelsTest.MIXED);
+            AlertDialog dialog = opened(R.id.model, controller.get());
+            picture(dialog.getWindow().getDecorView(), "model-dark-large");
         }
         try (ActivityController<SettingsActivity> controller = speechSettings()) {
             picture(controller.get(), "settings-speech-dark-large");
@@ -175,7 +192,7 @@ public class ScreensTest {
             TextView note = activity.findViewById(R.id.speech_note);
             EditText key = activity.findViewById(R.id.speech_key);
             View region = activity.findViewById(R.id.speech_region);
-            EditText model = activity.findViewById(R.id.speech_model);
+            TextView model = activity.findViewById(R.id.speech_model);
             assertEquals("当前服务\n手机自带（不用密钥）", chosen.getText().toString());
             assertEquals("这部手机没有开放自带的语音识别，请在上面换一个。", note.getText().toString());
             assertFalse(key.isShown());
@@ -197,6 +214,21 @@ public class ScreensTest {
 
             pick(activity, R.id.service, Service.Kind.DEEPSEEK.ordinal());
             assertEquals("stays as chosen", Speech.Kind.SILICONFLOW, store.speechKind());
+            ((EditText) activity.findViewById(R.id.key)).setText("sk-deepseek");
+            pick(activity, R.id.speech, Speech.Kind.DEEPSEEK.ordinal());
+            assertEquals("当前服务\nDeepSeek", chosen.getText().toString());
+            assertFalse(key.isShown() || region.isShown() || model.isShown());
+            assertEquals("sk-deepseek", store.speech().key);
+            picture(activity, "settings-speech-deepseek");
+            pick(activity, R.id.service, Service.Kind.INDEX.ordinal());
+            assertTrue(key.isShown());
+            String[] marks = {"没有开放", "platform.deepseek.com", "阿里云百炼", "platform.openai.com", "openrouter.ai",
+                    "cloud.siliconflow.cn", "/audio/transcriptions"};
+            assertEquals(marks.length, Speech.Kind.values().length);
+            for (int i = 0; i < marks.length; i++) {
+                pick(activity, R.id.speech, i);
+                assertTrue(note.getText().toString(), note.getText().toString().contains(marks[i]));
+            }
             pick(activity, R.id.speech, Speech.Kind.QWEN.ordinal());
             assertEquals("sk-qwen", key.getText().toString());
             assertTrue(region.isShown());
@@ -205,9 +237,20 @@ public class ScreensTest {
             assertEquals("账号地区\n国际站（新加坡）", ((TextView) region).getText().toString());
 
             pick(activity, R.id.speech, Speech.Kind.CUSTOM.ordinal());
-            ((EditText) activity.findViewById(R.id.speech_base)).setText("api.groq.com/openai/v1");
+            assertEquals("模型\n没选，自己电脑上的服务可以不选", model.getText().toString());
+            model.performClick();
+            assertEquals("还没填接口地址，请先在上面填", message());
+            EditText base = activity.findViewById(R.id.speech_base);
+            // The way to the models has to be completed like the way to the recognition
+            base.setText(chat.base().replace("http://", "").replace("/v1", ""));
             key.setText("sk-groq");
-            model.setText("whisper-large-v3-turbo");
+            models = "200 " + ModelsTest.list("llama-3.1-8b-instant", "whisper-large-v3", "whisper-large-v3-turbo");
+            AlertDialog dialog = opened(R.id.speech_model, activity);
+            assertEquals(Arrays.asList("whisper-large-v3", "whisper-large-v3-turbo", "llama-3.1-8b-instant"), rows(dialog));
+            choose(dialog, 1);
+            assertEquals("模型\nwhisper-large-v3-turbo", model.getText().toString());
+            assertTrue(chat.headers.get(0).contains("\r\nAuthorization: Bearer sk-groq\r\n"));
+            base.setText("api.groq.com/openai/v1");
             assertEquals("https://api.groq.com/openai/v1/audio/transcriptions", store.speech().url);
             assertEquals("whisper-large-v3-turbo", store.speech().model);
             picture(activity, "settings-speech-custom");
@@ -289,13 +332,13 @@ public class ScreensTest {
             pick(activity, R.id.service, Service.Kind.OPENROUTER.ordinal());
             assertEquals("each service has its own key", "", key.getText().toString());
             key.setText("sk-or");
-            pick(activity, R.id.variant, 2);
+            pick(activity, R.id.model, 2);
             assertTrue(engine.store.service().luna());
 
             pick(activity, R.id.service, Service.Kind.QWEN.ordinal());
             key.setText("sk-qwen");
             assertEquals(Service.QWEN_CHINA, engine.store.service().base);
-            pick(activity, R.id.variant, 1);
+            pick(activity, R.id.region, 1);
             assertEquals(Service.QWEN_WORLD, engine.store.service().base);
 
             pick(activity, R.id.service, Service.Kind.CUSTOM.ordinal());
@@ -313,6 +356,194 @@ public class ScreensTest {
             activity.findViewById(R.id.test_chatbox).performClick();
             assertEquals("随手译：能看到这句，就说明连上了", vrchat.chatbox(1, 2000).get(0));
         }
+    }
+
+    @Test
+    public void modelsAreChosenInsteadOfTyped() throws Exception {
+        Store store = engine.store;
+        store.setKind(Service.Kind.DEEPSEEK);
+        try (ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup()) {
+            SettingsActivity activity = controller.get();
+            TextView model = activity.findViewById(R.id.model);
+            assertEquals("模型\nDeepSeek V4.1 Flash（推荐）", model.getText().toString());
+            model.performClick();
+            AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals(Arrays.asList("DeepSeek V4.1 Flash（推荐）", "DeepSeek V4 Pro（更贵）", "更多…"), rows(dialog));
+            assertEquals(0, dialog.getListView().getCheckedItemPosition());
+            shadowOf(activity.getMainLooper()).idle();
+            picture(dialog.getWindow().getDecorView(), "model-choice");
+            choose(dialog, 1);
+            assertEquals("模型\nDeepSeek V4 Pro（更贵）", model.getText().toString());
+            assertEquals("deepseek-v4-pro", store.model(Service.Kind.DEEPSEEK));
+            picture(activity, "settings-model");
+            pick(activity, R.id.model, 0);
+            assertEquals("the next version may prefer another", "", store.get("DEEPSEEK.model", "?"));
+            assertEquals("deepseek-flash", store.model(Service.Kind.DEEPSEEK));
+
+            pick(activity, R.id.model, 2);
+            assertEquals("还没填密钥，请先在上面填", message());
+
+            // Typed in version 1.1
+            store.set("QWEN.model", " qwen3.6-plus ");
+            pick(activity, R.id.service, Service.Kind.QWEN.ordinal());
+            assertEquals("模型\nqwen3.6-plus", model.getText().toString());
+            model.performClick();
+            dialog = ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals(Arrays.asList("Qwen3.8 Flash（推荐）", "Qwen3.7 Plus（更贵）", "Qwen4 Max（最贵）", "qwen3.6-plus", "更多…"),
+                    rows(dialog));
+            assertEquals(3, dialog.getListView().getCheckedItemPosition());
+            choose(dialog, 2);
+            assertEquals("qwen4-max", store.model(Service.Kind.QWEN));
+
+            pick(activity, R.id.service, Service.Kind.OPENROUTER.ordinal());
+            model.performClick();
+            assertEquals("ready-made ones only", Arrays.asList("Gemma 4", "DeepSeek V4.1 Flash", "GPT-6 Luna"),
+                    rows(ShadowAlertDialog.getLatestAlertDialog()));
+        }
+        assertEquals(0, chat.requests.size());
+    }
+
+    @Test
+    public void aServiceTellsItsModels() throws Exception {
+        String[] names = new String[40];
+        for (int i = 0; i < names.length; i++) names[i] = "maker/Model-" + (char) ('A' + i % 26) + "-" + i;
+        names[7] = "deepseek-ai/DeepSeek-V4.1-Flash";
+        names[9] = "Pro/deepseek-ai/DeepSeek-V3.2";
+        models = "200 " + ModelsTest.list(names);
+        engine.store.set("CUSTOM.model", "");
+        try (ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup()) {
+            SettingsActivity activity = controller.get();
+            TextView model = activity.findViewById(R.id.model);
+            assertEquals("模型\n没选，点这里选", model.getText().toString());
+            AlertDialog dialog = opened(R.id.model, activity);
+            ListView list = dialog.findViewById(R.id.models);
+            assertEquals(40, list.getCount());
+            EditText search = dialog.findViewById(R.id.search);
+            assertFalse("no keyboard before it is needed", search.hasFocus());
+            assertAboveKeyboard(dialog);
+            picture(dialog.getWindow().getDecorView(), "model-search");
+            search.setText("flash DEEP ");
+            assertEquals(Collections.singletonList("deepseek-ai/DeepSeek-V4.1-Flash"), rows(list));
+            search.setText("no such thing");
+            shadowOf(activity.getMainLooper()).idle();
+            assertEquals(View.VISIBLE, dialog.findViewById(R.id.none).getVisibility());
+            search.setText("deepseek");
+            shadowOf(activity.getMainLooper()).idle();
+            assertEquals(View.GONE, dialog.findViewById(R.id.none).getVisibility());
+            assertEquals(Arrays.asList("deepseek-ai/DeepSeek-V4.1-Flash", "Pro/deepseek-ai/DeepSeek-V3.2"), rows(list));
+            picture(dialog.getWindow().getDecorView(), "model-found");
+            list.performItemClick(null, 1, 1);
+            shadowOf(activity.getMainLooper()).idle();
+            assertFalse(dialog.isShowing());
+            assertEquals("模型\nPro/deepseek-ai/DeepSeek-V3.2", model.getText().toString());
+            assertEquals("Pro/deepseek-ai/DeepSeek-V3.2", engine.store.service().model);
+
+            list = opened(R.id.model, activity).findViewById(R.id.models);
+            assertEquals("Pro/deepseek-ai/DeepSeek-V3.2", list.getItemAtPosition(list.getCheckedItemPosition()));
+        }
+    }
+
+    @Test
+    public void withoutAListAModelIsTyped() throws Exception {
+        try (ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup()) {
+            SettingsActivity activity = controller.get();
+            AlertDialog dialog = opened(R.id.model, activity);
+            assertEquals("这个地址没有模型列表。请检查接口地址，或者自己填模型名。", message());
+            picture(dialog.getWindow().getDecorView(), "model-none");
+            dialog.getButton(Dialog.BUTTON_NEUTRAL).performClick();
+            shadowOf(activity.getMainLooper()).idle();
+            dialog = ShadowAlertDialog.getLatestAlertDialog();
+            EditText name = dialog.findViewById(R.id.name);
+            assertEquals("model", name.getText().toString());
+            name.setText(" qwen3:8b ");
+            picture(dialog.getWindow().getDecorView(), "model-name");
+            dialog.getButton(Dialog.BUTTON_POSITIVE).performClick();
+            shadowOf(activity.getMainLooper()).idle();
+            assertEquals("qwen3:8b", engine.store.service().model);
+            assertEquals("模型\nqwen3:8b", ((TextView) activity.findViewById(R.id.model)).getText().toString());
+        }
+    }
+
+    @Test
+    public void nobodyHasToWaitForTheList() throws Exception {
+        try (ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup()) {
+            SettingsActivity activity = controller.get();
+            activity.findViewById(R.id.model).performClick();
+            AlertDialog waiting = ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals("正在读取模型列表…", message());
+            waiting.getButton(Dialog.BUTTON_NEGATIVE).performClick();
+            EngineTest.await(() -> chat.requests.size() == 1);
+            Thread.sleep(200);
+            shadowOf(activity.getMainLooper()).idle();
+            assertEquals(waiting, ShadowAlertDialog.getLatestAlertDialog());
+
+            activity.findViewById(R.id.model).performClick();
+            controller.recreate();
+            EngineTest.await(() -> chat.requests.size() == 2);
+            Thread.sleep(200);
+            shadowOf(activity.getMainLooper()).idle();
+            assertEquals("正在读取模型列表…", message());
+        }
+    }
+
+    private static String message() {
+        return shadowOf(ShadowAlertDialog.getLatestAlertDialog()).getMessage().toString();
+    }
+
+    /** What follows once the service has answered. */
+    private static AlertDialog opened(int row, Activity activity) throws Exception {
+        activity.findViewById(row).performClick();
+        AlertDialog waiting = ShadowAlertDialog.getLatestAlertDialog();
+        EngineTest.await(() -> ShadowAlertDialog.getLatestAlertDialog() != waiting);
+        shadowOf(activity.getMainLooper()).idle();
+        assertFalse(waiting.isShowing());
+        return ShadowAlertDialog.getLatestAlertDialog();
+    }
+
+    /** Lets a keyboard cover the lower half: the list ends above the buttons and those above the keyboard. */
+    private static void assertAboveKeyboard(AlertDialog dialog) throws Exception {
+        // Older versions make the whole dialog smaller
+        if (RuntimeEnvironment.getApiLevel() < Build.VERSION_CODES.R) return;
+        View whole = dialog.getWindow().getDecorView();
+        View list = dialog.findViewById(R.id.models);
+        View button = dialog.getButton(Dialog.BUTTON_NEGATIVE);
+        int[] before = {bottom(list), bottom(button)};
+        int keyboard = whole.getHeight() / 2;
+        keyboard(whole, keyboard);
+        picture(whole, "model-keyboard");
+        assertEquals(before[0] - keyboard, bottom(list));
+        assertEquals(before[1] - keyboard, bottom(button));
+        assertTrue(list.getHeight() > 0);
+        keyboard(whole, 0);
+        assertEquals(before[0], bottom(list));
+        assertEquals(before[1], bottom(button));
+    }
+
+    private static void keyboard(View whole, int height) {
+        whole.dispatchApplyWindowInsets(new WindowInsets.Builder()
+                .setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, height)).build());
+        shadowOf(whole.getContext().getMainLooper()).idle();
+    }
+
+    private static int bottom(View view) {
+        int[] at = new int[2];
+        view.getLocationInWindow(at);
+        return at[1] + view.getHeight();
+    }
+
+    private static List<String> rows(AlertDialog dialog) {
+        return rows(dialog.getListView());
+    }
+
+    private static List<String> rows(ListView list) {
+        List<String> rows = new ArrayList<>();
+        for (int i = 0; i < list.getCount(); i++) rows.add(list.getItemAtPosition(i).toString());
+        return rows;
+    }
+
+    private static void choose(AlertDialog dialog, int index) {
+        dialog.getListView().performItemClick(null, index, index);
+        shadowOf(dialog.getContext().getMainLooper()).idle();
     }
 
     private static void pick(Activity activity, int row, int index) {

@@ -17,6 +17,7 @@ final class Service {
         final String url;
         final String key;
         final String type;
+        /** Null when there is only something to fetch. */
         final byte[] body;
         /** On this network, so no proxy is asked. */
         final boolean nearby;
@@ -34,6 +35,7 @@ final class Service {
         }
     }
 
+    static final String DEEPSEEK_BASE = "https://api.deepseek.com";
     static final String DEEPSEEK_MODEL = "deepseek-flash";
     static final String QWEN_MODEL = "qwen3.8-flash";
     static final String QWEN_CHINA = "https://dashscope.aliyuncs.com/compatible-mode/v1";
@@ -43,7 +45,6 @@ final class Service {
     static final String LUNA = "luna";
 
     private static final String INDEX_URL = "https://index-translate.bilibili.com/v1/chat/completions";
-    private static final String DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
     private static final String OPENAI_URL = "https://api.openai.com/v1/chat/completions";
     private static final String OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
     private static final String[] INDEX_MODELS = {"Index-Translate-35B-A3B", "Index-Translate-9B"};
@@ -107,7 +108,7 @@ final class Service {
                         "max_tokens", 2048,
                         "stream", false), false);
             case DEEPSEEK:
-                return new Outgoing(DEEPSEEK_URL, key, Json.map(
+                return new Outgoing(DEEPSEEK_BASE + "/chat/completions", key, Json.map(
                         "model", model,
                         "messages", messages(system, user),
                         "thinking", Json.map("type", "disabled"),

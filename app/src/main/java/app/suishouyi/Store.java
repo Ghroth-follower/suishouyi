@@ -109,10 +109,22 @@ final class Store {
                     qwenWorld() ? Service.QWEN_WORLD : Service.QWEN_CHINA, null);
         }
         String base = usable(get(of(kind, "base"), ""), "/chat/completions", key);
-        if (model(kind).isEmpty()) throw setup("还没填模型名，请到设置里填");
+        if (model(kind).isEmpty()) throw setup("还没选模型，请到设置里选");
         Map<String, Object> extra = Service.extra(get(of(kind, "extra"), ""));
         if (extra == null) throw setup("附加参数不对，请到设置里检查");
         return new Service(kind, key, model(kind), base, extra);
+    }
+
+    /** Where the chosen service lists its models. */
+    Service.Outgoing models() throws Failure {
+        Service.Kind kind = kind();
+        String key = key(kind);
+        if (kind == Service.Kind.CUSTOM) {
+            return Models.request(usable(get(of(kind, "base"), ""), "/chat/completions", key), key);
+        }
+        if (key.isEmpty()) throw setup("还没填密钥，请到设置里填");
+        return Models.request(kind == Service.Kind.DEEPSEEK ? Service.DEEPSEEK_BASE
+                : qwenWorld() ? Service.QWEN_WORLD : Service.QWEN_CHINA, key);
     }
 
     /** People leave out https:// or copy the whole path. */
@@ -125,6 +137,7 @@ final class Store {
     }
 
     private static String usable(String typed, String path, String key) throws Failure {
+        if (Texts.strip(typed).isEmpty()) throw setup("还没填接口地址，请到设置里填");
         String base = customBase(typed, path);
         if (base == null) throw setup("接口地址不对，请到设置里检查");
         if (base.startsWith("http:") && !key.isEmpty() && !Service.isNearby(base)) {
@@ -161,7 +174,17 @@ final class Store {
             return Speech.known(kind, key, qwenWorld());
         }
         String base = usable(get(of(kind, "base"), ""), Speech.PATH, key);
-        return Speech.custom(base, key, Texts.strip(get(of(kind, "model"), "")));
+        return Speech.custom(base, key, speechModel());
+    }
+
+    /** Of a custom service. The others have only one. May be empty. */
+    String speechModel() {
+        return Texts.strip(get(of(Speech.Kind.CUSTOM, "model"), ""));
+    }
+
+    Service.Outgoing speechModels() throws Failure {
+        String key = Texts.strip(get(of(Speech.Kind.CUSTOM, "key"), ""));
+        return Models.request(Speech.versioned(usable(get(of(Speech.Kind.CUSTOM, "base"), ""), Speech.PATH, key)), key);
     }
 
     private static Failure setup(String text) {

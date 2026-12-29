@@ -50,7 +50,7 @@
 
             <TextView
                 android:id="@+id/service"
-                style="@style/Row" />
+                style="@style/Choice" />
 
             <TextView
                 android:id="@+id/service_note"
@@ -109,26 +109,12 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/variant"
-                style="@style/Row" />
+                android:id="@+id/region"
+                style="@style/Choice" />
 
-            <LinearLayout
-                android:id="@+id/model_part"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/model_label"
-                    style="@style/Label"
-                    android:labelFor="@+id/model"
-                    android:text="模型" />
-
-                <EditText
-                    android:id="@id/model"
-                    style="@style/Field"
-                    android:inputType="textVisiblePassword|textNoSuggestions" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/model"
+                style="@style/Choice" />
 
             <LinearLayout
                 android:id="@+id/extra_part"
@@ -166,7 +152,7 @@
 
             <TextView
                 android:id="@+id/speech"
-                style="@style/Row" />
+                style="@style/Choice" />
 
             <TextView
                 android:id="@+id/speech_note"
@@ -226,24 +212,11 @@
 
             <TextView
                 android:id="@+id/speech_region"
-                style="@style/Row" />
+                style="@style/Choice" />
 
-            <LinearLayout
-                android:id="@+id/speech_model_part"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/Label"
-                    android:labelFor="@+id/speech_model"
-                    android:text="模型，照服务商文档里的名字填" />
-
-                <EditText
-                    android:id="@id/speech_model"
-                    style="@style/Field"
-                    android:inputType="textVisiblePassword|textNoSuggestions" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/speech_model"
+                style="@style/Choice" />
 
             <TextView
                 style="@style/Heading"
@@ -251,15 +224,15 @@
 
             <TextView
                 android:id="@+id/source"
-                style="@style/Row" />
+                style="@style/Choice" />
 
             <TextView
                 android:id="@+id/memory_lines"
-                style="@style/Row" />
+                style="@style/Choice" />
 
             <TextView
                 android:id="@+id/memory_minutes"
-                style="@style/Row" />
+                style="@style/Choice" />
 
             <TextView
                 android:id="@+id/forget"

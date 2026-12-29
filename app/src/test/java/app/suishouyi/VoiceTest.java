@@ -540,15 +540,16 @@ public class VoiceTest {
         Store store = engine.store;
         store.set("speech", "");
         assertEquals(Speech.Kind.PHONE, store.speechKind());
-        for (Service.Kind kind : new Service.Kind[]{Service.Kind.QWEN, Service.Kind.OPENAI, Service.Kind.OPENROUTER}) {
+        for (Service.Kind kind : new Service.Kind[]{Service.Kind.DEEPSEEK, Service.Kind.QWEN, Service.Kind.OPENAI,
+                Service.Kind.OPENROUTER}) {
             store.setKind(kind);
             assertEquals("no key yet", Speech.Kind.PHONE, store.speechKind());
             store.set(Store.of(kind, "key"), " sk-" + kind + " ");
             assertEquals(kind.name(), store.speechKind().name());
             assertEquals("sk-" + kind, store.speech().key);
         }
-        store.setKind(Service.Kind.DEEPSEEK);
-        store.set("DEEPSEEK.key", "sk-1");
+        store.setKind(Service.Kind.CUSTOM);
+        store.set("CUSTOM.key", "sk-1");
         assertEquals("cannot listen", Speech.Kind.PHONE, store.speechKind());
         store.setSpeechKind(Speech.Kind.QWEN);
         assertEquals("sk-QWEN", store.speech().key);

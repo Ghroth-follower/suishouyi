@@ -12,11 +12,12 @@ final class Speech {
     enum Kind {
         /** The phone's own recognition, which is no service to ask. */
         PHONE,
-        QWEN, OPENAI, OPENROUTER, SILICONFLOW, CUSTOM;
+        DEEPSEEK, QWEN, OPENAI, OPENROUTER, SILICONFLOW, CUSTOM;
 
         /** What the same key is good for, or null. */
         static Kind of(Service.Kind translating) {
             switch (translating) {
+                case DEEPSEEK: return DEEPSEEK;
                 case QWEN: return QWEN;
                 case OPENAI: return OPENAI;
                 case OPENROUTER: return OPENROUTER;
@@ -43,6 +44,8 @@ final class Speech {
 
     static Speech known(Kind kind, String key, boolean qwenWorld) {
         switch (kind) {
+            case DEEPSEEK:
+                return new Speech(kind, Service.DEEPSEEK_BASE + "/v1/tools/asr", key, "");
             case QWEN:
                 return new Speech(kind, "https://dashscope" + (qwenWorld ? "-intl" : "") + ".aliyuncs.com" + QWEN_PATH,
                         key, QWEN_MODEL);
@@ -58,9 +61,12 @@ final class Speech {
     }
 
     static Speech custom(String base, String key, String model) {
-        // As PuriPuly completes it, except that some services are past v1
-        String url = base.endsWith(PATH) ? base : base.matches(".*/v\\d+") ? base + PATH : base + "/v1" + PATH;
-        return new Speech(Kind.CUSTOM, url, key, model);
+        return new Speech(Kind.CUSTOM, base.endsWith(PATH) ? base : versioned(base) + PATH, key, model);
+    }
+
+    /** As PuriPuly completes it, except that some services are past v1. */
+    static String versioned(String base) {
+        return base.matches(".*/v\\d+") ? base : base + "/v1";
     }
 
     /** The source is what the user speaks. */
@@ -70,8 +76,8 @@ final class Speech {
         String boundary = UUID.randomUUID().toString();
         ByteArrayOutputStream form = new ByteArrayOutputStream(wav.length + 1000);
         if (!model.isEmpty()) part(form, boundary, "name=\"model\"", model.getBytes(StandardCharsets.UTF_8));
-        // SenseVoice always finds out by itself
-        if (!language.isEmpty() && kind != Kind.SILICONFLOW) {
+        // DeepSeek and SenseVoice always find out by themselves
+        if (!language.isEmpty() && kind != Kind.DEEPSEEK && kind != Kind.SILICONFLOW) {
             part(form, boundary, kind == Kind.OPENAI ? "name=\"languages[]\"" : "name=\"language\"",
                     language.getBytes(StandardCharsets.UTF_8));
         }
