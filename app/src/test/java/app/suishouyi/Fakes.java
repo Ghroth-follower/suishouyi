@@ -1,5 +1,9 @@
 package app.suishouyi;
 
+import android.media.AudioRecord;
+
+import org.robolectric.shadows.ShadowAudioRecord;
+
 import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.File;
@@ -20,12 +24,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Stand-ins for a translation service and for VRChat. */
+/** Stand-ins for a translation service, for a microphone and for VRChat. */
 final class Fakes {
     /** A chat service on this machine. */
     static final class Chat implements Closeable {
         interface Reply {
-            /** Status and body, a space between. May take its time. */
+            /** Status and body, a space between. May take its time. Uploads come as a text of their bytes. */
             String to(int number, Object request) throws Exception;
         }
 
@@ -80,7 +84,8 @@ final class Fakes {
                     }
                     byte[] body = new byte[length];
                     for (int at = 0; at < length; ) at += in.read(body, at, length - at);
-                    Object request = Json.parse(body);
+                    Object request = head.contains("application/json") ? Json.parse(body)
+                            : new String(body, StandardCharsets.ISO_8859_1);
                     int number;
                     synchronized (requests) {
                         number = requests.size();
@@ -112,6 +117,32 @@ final class Fakes {
         @Override
         public void close() throws IOException {
             server.close();
+        }
+    }
+
+    /** Hears a tone, much faster than in real time. */
+    static final class Microphone implements ShadowAudioRecord.AudioRecordSource {
+        volatile int loudness = 3000;
+        volatile int faster = 10;
+        volatile boolean broken;
+        /** In bytes. */
+        volatile int recorded;
+
+        @Override
+        public int readInByteArray(byte[] part, int offset, int length, boolean blocking) {
+            if (broken) return AudioRecord.ERROR_DEAD_OBJECT;
+            try {
+                Thread.sleep(length * 1000L / Recording.SECOND / faster);
+            } catch (InterruptedException stopped) {
+                return AudioRecord.ERROR;
+            }
+            for (int i = 0; i + 1 < length; i += 2) {
+                int sample = (int) (loudness * Math.sin((recorded + i) / 2 * 2 * Math.PI * 440 / Recording.RATE));
+                part[offset + i] = (byte) sample;
+                part[offset + i + 1] = (byte) (sample >> 8);
+            }
+            recorded += length;
+            return length;
         }
     }
 

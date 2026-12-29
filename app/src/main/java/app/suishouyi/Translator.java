@@ -42,11 +42,6 @@ final class Translator {
 
     synchronized String translate(Service service, String text, String source, String target,
             List<Prompt.Earlier> earlier) throws Failure, InterruptedException {
-        for (int i = 0; i < service.key.length(); i++) {
-            if (service.key.charAt(i) <= ' ' || service.key.charAt(i) > '~') {
-                throw new Failure(Failure.Why.SETUP, 0, "密钥里有空格或中文等不能用的字符，请重新粘贴");
-            }
-        }
         String system = Prompt.system(service.luna(), source, target);
         String user = Prompt.user(text, earlier, target);
         Race.Plan plan = service.plan();
@@ -71,7 +66,8 @@ final class Translator {
                     int millis = (int) Math.max(1, Math.min(REQUEST_MS, deadline - now));
                     pool.execute(() -> {
                         try {
-                            results.add(new Result(step, http.ask(service.kind, out, millis), null));
+                            results.add(new Result(step, http.ask(out, millis,
+                                    (status, body) -> Answer.read(service.kind, status, body)), null));
                         } catch (Failure failure) {
                             results.add(new Result(step, null, failure));
                         } catch (RuntimeException broken) {

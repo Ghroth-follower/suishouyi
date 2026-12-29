@@ -19,6 +19,10 @@ import java.util.concurrent.Executors;
 final class Engine {
     interface Watcher {
         void changed();
+
+        /** The user speaks: only {@link Voice#level} or {@link Voice#soFar} changed. */
+        default void hearing() {
+        }
     }
 
     interface Tested {
@@ -30,6 +34,8 @@ final class Engine {
     /** Others answer the same question within moments. */
     private static final long OTHERS_MS = 1000;
     private static final long STALE_MS = 60_000;
+    /** How often VRChat is told that the user still speaks. */
+    private static final long SPEAKING_MS = 1000;
 
     private static Engine only;
 
@@ -39,6 +45,7 @@ final class Engine {
     }
 
     final Store store;
+    final Voice voice;
     final List<Line> lines;
     /** PCs with VRChat that answered the last search. */
     final List<Discovery.Found> found = new ArrayList<>();
@@ -61,9 +68,27 @@ final class Engine {
     /** The line in the works is ready and waits for the first PC to turn up. */
     private boolean held;
     private long foundAt;
+    private long spokeAt;
 
     private Engine(Context context) {
         store = new Store(context);
+        voice = new Voice(context, store, new Voice.Owner() {
+            @Override
+            public void changed() {
+                Engine.this.changed();
+            }
+
+            @Override
+            public void hearing() {
+                Engine.this.hearing();
+            }
+
+            @Override
+            public void submit(String text) {
+                Engine.this.submit(text);
+                composing(false);
+            }
+        });
         lines = store.lines();
         lan = new Lan(context, () -> main.post(this::networkChanged));
         chatbox = new Chatbox(lan);
@@ -86,6 +111,15 @@ final class Engine {
 
     private void changed() {
         for (Watcher watcher : new ArrayList<>(watchers)) watcher.changed();
+    }
+
+    private void hearing() {
+        long now = SystemClock.elapsedRealtime();
+        if (now - spokeAt > SPEAKING_MS) {
+            spokeAt = now;
+            composing(true);
+        }
+        for (Watcher watcher : new ArrayList<>(watchers)) watcher.hearing();
     }
 
     // Lines
@@ -119,8 +153,9 @@ final class Engine {
         changed();
     }
 
+    /** Spoken words that go straight out keep the typing dots on while they are recognized. */
     void composing(boolean on) {
-        chatbox.composing(on);
+        chatbox.composing(on || voice.sending());
     }
 
     private void next() {

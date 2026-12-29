@@ -13,13 +13,22 @@ import java.net.URL;
 final class Http {
     private static final int CONNECT_MS = 8000;
     private static final int LONGEST = 1 << 20;
-    static final String AGENT = "Suishouyi/1.0";
+    static final String AGENT = "Suishouyi/" + BuildConfig.VERSION_NAME;
+
+    interface Reader {
+        String read(int status, byte[] body) throws Failure;
+    }
 
     private HttpURLConnection connection;
     private boolean cancelled;
     private boolean finished;
 
-    String ask(Service.Kind kind, Service.Outgoing out, int millis) throws Failure {
+    String ask(Service.Outgoing out, int millis, Reader reader) throws Failure {
+        for (int i = 0; i < out.key.length(); i++) {
+            if (out.key.charAt(i) <= ' ' || out.key.charAt(i) > '~') {
+                throw new Failure(Failure.Why.SETUP, 0, "密钥里有空格或中文等不能用的字符，请重新粘贴");
+            }
+        }
         long end = System.nanoTime() + millis * 1_000_000L;
         try {
             URL url = new URL(out.url);
@@ -34,7 +43,7 @@ final class Http {
             // A key never follows to another address
             connection.setInstanceFollowRedirects(false);
             connection.setRequestMethod("POST");
-            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setRequestProperty("Content-Type", out.type);
             connection.setRequestProperty("User-Agent", AGENT);
             if (!out.key.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + out.key);
             connection.setDoOutput(true);
@@ -43,7 +52,7 @@ final class Http {
             }
             int status = connection.getResponseCode();
             InputStream stream = status < 400 ? connection.getInputStream() : connection.getErrorStream();
-            return Answer.read(kind, status, stream == null ? new byte[0] : read(stream, end));
+            return reader.read(status, stream == null ? new byte[0] : read(stream, end));
         } catch (SocketTimeoutException late) {
             throw new Failure(Failure.Why.TIMEOUT);
         } catch (IOException broken) {

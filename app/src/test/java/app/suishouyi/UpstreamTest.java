@@ -1,5 +1,6 @@
 package app.suishouyi;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -13,6 +14,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -220,6 +222,38 @@ public class UpstreamTest {
                 return seen;
             }
             race.failed(first, result.equals("retryable"));
+        }
+    }
+
+    @Test
+    public void recordingsAreUploadedTheSame() {
+        for (Object one : all("uploads")) {
+            String about = Json.write(one);
+            byte[] wav = null;
+            StringBuilder expected = new StringBuilder();
+            for (Object part : Json.array(Json.get(one, "parts"))) {
+                String file = text(part, "file");
+                expected.append("--B\r\nContent-Disposition: form-data; name=\"").append(text(part, "name")).append('"');
+                if (file == null) {
+                    expected.append("\r\n\r\n").append(text(part, "body"));
+                } else {
+                    wav = Base64.getDecoder().decode(text(part, "body"));
+                    expected.append("; filename=\"").append(file).append("\"\r\nContent-Type: ").append(text(part, "type"))
+                            .append("\r\n\r\n").append(new String(wav, StandardCharsets.ISO_8859_1));
+                }
+                expected.append("\r\n");
+            }
+            assertNotNull(about, wav);
+            byte[] sound = Arrays.copyOfRange(wav, 44, wav.length);
+            assertArrayEquals(about, wav, Recording.wav(sound));
+
+            Speech speech = Speech.custom(Service.base(text(one, "endpoint")), "test-key", text(one, "model"));
+            Service.Outgoing out = speech.request(Recording.wav(sound), text(one, "source"));
+            assertEquals(about, text(one, "url"), out.url);
+            assertEquals(about, text(one, "key"), "Bearer " + out.key);
+            String boundary = out.type.substring("multipart/form-data; boundary=".length());
+            assertEquals(about, expected + "--B--\r\n",
+                    new String(out.body, StandardCharsets.ISO_8859_1).replace("--" + boundary, "--B"));
         }
     }
 

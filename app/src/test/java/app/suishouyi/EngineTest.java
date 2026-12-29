@@ -264,10 +264,11 @@ public class EngineTest {
 
     @Test
     public void addressesMayBePastedInAnyForm() {
-        assertEquals("https://api.siliconflow.cn/v1", Store.customBase(" api.siliconflow.cn/v1/ "));
-        assertEquals("https://api.x.cn/v1", Store.customBase("https://api.x.cn/v1/chat/completions"));
-        assertEquals("http://192.168.1.5:11434/v1", Store.customBase("192.168.1.5:11434/v1"));
-        assertEquals("http://localhost:1234/v1", Store.customBase("localhost:1234/v1"));
+        String path = "/chat/completions";
+        assertEquals("https://api.siliconflow.cn/v1", Store.customBase(" api.siliconflow.cn/v1/ ", path));
+        assertEquals("https://api.x.cn/v1", Store.customBase("https://api.x.cn/v1/chat/completions", path));
+        assertEquals("http://192.168.1.5:11434/v1", Store.customBase("192.168.1.5:11434/v1", path));
+        assertEquals("http://localhost:1234/v1", Store.customBase("localhost:1234/v1", path));
     }
 
     @Test

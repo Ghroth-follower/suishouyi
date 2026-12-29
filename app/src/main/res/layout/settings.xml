@@ -97,14 +97,7 @@
 
                     <TextView
                         android:id="@+id/key_show"
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:background="?android:attr/selectableItemBackground"
-                        android:gravity="center"
-                        android:minWidth="56dp"
-                        android:textColor="@color/accent"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        style="@style/ShowKey" />
                 </LinearLayout>
 
                 <EditText
@@ -165,6 +158,92 @@
                 android:accessibilityLiveRegion="polite"
                 android:textIsSelectable="true"
                 android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/speech_heading"
+                style="@style/Heading"
+                android:text="语音识别" />
+
+            <TextView
+                android:id="@+id/speech"
+                style="@style/Row" />
+
+            <TextView
+                android:id="@+id/speech_note"
+                style="@style/Note"
+                android:layout_marginTop="0dp" />
+
+            <LinearLayout
+                android:id="@+id/speech_base_part"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Label"
+                    android:labelFor="@+id/speech_base"
+                    android:text="接口地址，例如 https://api.groq.com/openai/v1" />
+
+                <EditText
+                    android:id="@id/speech_base"
+                    style="@style/Field"
+                    android:inputType="textUri" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/speech_key_part"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/speech_key_label"
+                        style="@style/Label"
+                        android:layout_width="0dp"
+                        android:layout_marginTop="0dp"
+                        android:layout_weight="1"
+                        android:labelFor="@+id/speech_key"
+                        android:text="密钥" />
+
+                    <TextView
+                        android:id="@+id/speech_key_show"
+                        style="@style/ShowKey" />
+                </LinearLayout>
+
+                <EditText
+                    android:id="@id/speech_key"
+                    style="@style/Field"
+                    android:layout_marginTop="0dp"
+                    android:inputType="textVisiblePassword|textNoSuggestions"
+                    android:saveEnabled="false" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/speech_region"
+                style="@style/Row" />
+
+            <LinearLayout
+                android:id="@+id/speech_model_part"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Label"
+                    android:labelFor="@+id/speech_model"
+                    android:text="模型，照服务商文档里的名字填" />
+
+                <EditText
+                    android:id="@id/speech_model"
+                    style="@style/Field"
+                    android:inputType="textVisiblePassword|textNoSuggestions" />
+            </LinearLayout>
 
             <TextView
                 style="@style/Heading"

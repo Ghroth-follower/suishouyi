@@ -1,4 +1,4 @@
-"""Collects PuriPuly's own reference values for a typed line into the test data.
+"""Collects PuriPuly's own reference values for typed and spoken lines into the test data.
 
 Run it again when PuriPuly changed its prompts or requests:
     python3 -I tools/reference.py path/to/PuriPuly-heart
@@ -53,13 +53,19 @@ for one in read("translation/races.json"):
     seen = [[at - first["begins"], what, step] for at, call, what, step in one["seen"] if call == 0]
     races.append({"service": one["service"], "script": first["script"], "cancelled": first["cancelled"], "seen": seen})
 
+# Recordings sent to a custom service. Extra fields are left out, nothing here can set them
+uploads = [{"endpoint": one["settings"]["endpoint"], "model": one["settings"]["model"], "source": one["source"]["fixed"],
+            "url": one["sent"]["url"], "key": one["sent"]["headers"]["authorization"], "parts": one["sent"]["parts"]}
+           for one in read("custom/requests.json")
+           if one["provider"] == "custom_offline" and not one["settings"]["extra"]]
+
 pages = [{key: one[key] for key in ("width", "text", "pages")} for one in read("chatbox/pages.json")]
 connections = read("translation/connections.json")
 
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_text(json.dumps({
     "plain": {key: plain[key] for key in ("text", "source", "target")}, "prompts": prompts, "requests": requests,
-    "messages": messages, "answers": answers, "races": races, "pages": pages, "addresses": connections["base_urls"],
+    "messages": messages, "answers": answers, "races": races, "uploads": uploads, "pages": pages, "addresses": connections["base_urls"],
     "fields": connections["extra_fields"], "languages": connections["languages"],
 }, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
 print({name: len(part) for name, part in json.loads(target.read_text(encoding="utf-8")).items()})

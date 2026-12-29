@@ -1,6 +1,6 @@
 package app.suishouyi;
 
-/** Why a line has no translation, in words for the person typing. */
+/** Why a service gave no answer, in words for the person waiting for it. */
 final class Failure extends Exception {
     enum Why {
         KEY("密钥不对，请到设置里检查"),

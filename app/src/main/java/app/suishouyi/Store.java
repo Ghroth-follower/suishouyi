@@ -108,25 +108,60 @@ final class Store {
             return new Service(kind, key, model(kind),
                     qwenWorld() ? Service.QWEN_WORLD : Service.QWEN_CHINA, null);
         }
-        String base = customBase(get(of(kind, "base"), ""));
-        if (base == null) throw setup("接口地址不对，请到设置里检查");
+        String base = usable(get(of(kind, "base"), ""), "/chat/completions", key);
         if (model(kind).isEmpty()) throw setup("还没填模型名，请到设置里填");
         Map<String, Object> extra = Service.extra(get(of(kind, "extra"), ""));
         if (extra == null) throw setup("附加参数不对，请到设置里检查");
-        if (base.startsWith("http:") && !key.isEmpty() && !Service.isNearby(base)) {
-            throw setup("这个接口地址没有加密，会泄露密钥。请改用 https 开头的地址");
-        }
         return new Service(kind, key, model(kind), base, extra);
     }
 
     /** People leave out https:// or copy the whole path. */
-    static String customBase(String typed) {
+    static String customBase(String typed, String path) {
         String address = Texts.strip(typed);
         if (address.isEmpty()) return null;
         if (!address.contains("://")) address = (Service.isNearby("http://" + address) ? "http://" : "https://") + address;
         String base = Service.base(address);
-        String path = "/chat/completions";
         return base != null && base.endsWith(path) ? base.substring(0, base.length() - path.length()) : base;
+    }
+
+    private static String usable(String typed, String path, String key) throws Failure {
+        String base = customBase(typed, path);
+        if (base == null) throw setup("接口地址不对，请到设置里检查");
+        if (base.startsWith("http:") && !key.isEmpty() && !Service.isNearby(base)) {
+            throw setup("这个接口地址没有加密，会泄露密钥。请改用 https 开头的地址");
+        }
+        return base;
+    }
+
+    // Speech
+
+    /** Until the user chooses, the service that translates does this as well if it can. */
+    Speech.Kind speechKind() {
+        String chosen = get("speech", "");
+        if (!chosen.isEmpty()) return Speech.Kind.valueOf(chosen);
+        Speech.Kind same = Speech.Kind.of(kind());
+        return same == null || key(kind()).isEmpty() ? Speech.Kind.PHONE : same;
+    }
+
+    void setSpeechKind(Speech.Kind kind) {
+        set("speech", kind.name());
+    }
+
+    /** The same names as in {@link #of} for services that translate too, so each key is typed once. */
+    static String of(Speech.Kind kind, String name) {
+        return (kind == Speech.Kind.CUSTOM ? "SPEECH" : kind.name()) + "." + name;
+    }
+
+    /** The chosen service, ready to be asked. */
+    Speech speech() throws Failure {
+        Speech.Kind kind = speechKind();
+        String key = Texts.strip(get(of(kind, "key"), ""));
+        if (kind != Speech.Kind.CUSTOM) {
+            if (key.isEmpty()) throw setup("还没填密钥，请到设置里填");
+            return Speech.known(kind, key, qwenWorld());
+        }
+        String base = usable(get(of(kind, "base"), ""), Speech.PATH, key);
+        return Speech.custom(base, key, Texts.strip(get(of(kind, "model"), "")));
     }
 
     private static Failure setup(String text) {

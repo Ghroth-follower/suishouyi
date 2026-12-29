@@ -65,7 +65,7 @@ public class ScreensTest {
         chat.close();
     }
 
-    private static void picture(Activity activity, String name) throws Exception {
+    static void picture(Activity activity, String name) throws Exception {
         View root = activity.getWindow().getDecorView();
         Bitmap bitmap = Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);
         root.draw(new Canvas(bitmap));
@@ -152,6 +152,65 @@ public class ScreensTest {
         }
         try (ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup()) {
             picture(controller.get(), "settings-dark-large");
+        }
+        try (ActivityController<SettingsActivity> controller = speechSettings()) {
+            picture(controller.get(), "settings-speech-dark-large");
+        }
+    }
+
+    private static ActivityController<SettingsActivity> speechSettings() {
+        Intent there = new Intent().putExtra(SettingsActivity.HEADING, R.id.speech_heading);
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class, there).setup();
+        shadowOf(controller.get().getMainLooper()).idle();
+        return controller;
+    }
+
+    @Test
+    public void speechIsSetUp() throws Exception {
+        Store store = engine.store;
+        store.setKind(Service.Kind.QWEN);
+        try (ActivityController<SettingsActivity> controller = speechSettings()) {
+            SettingsActivity activity = controller.get();
+            TextView chosen = activity.findViewById(R.id.speech);
+            TextView note = activity.findViewById(R.id.speech_note);
+            EditText key = activity.findViewById(R.id.speech_key);
+            View region = activity.findViewById(R.id.speech_region);
+            EditText model = activity.findViewById(R.id.speech_model);
+            assertEquals("当前服务\n手机自带（不用密钥）", chosen.getText().toString());
+            assertEquals("这部手机没有开放自带的语音识别，请在上面换一个。", note.getText().toString());
+            assertFalse(key.isShown());
+
+            EditText translating = activity.findViewById(R.id.key);
+            translating.setText("sk-qwen");
+            assertEquals("taken without being asked", "当前服务\n通义千问（阿里云百炼）", chosen.getText().toString());
+            assertEquals("和翻译用同一个密钥，按用量付费。", note.getText().toString());
+            assertFalse(key.isShown() || region.isShown() || model.isShown());
+            assertEquals("sk-qwen", store.speech().key);
+
+            pick(activity, R.id.speech, Speech.Kind.SILICONFLOW.ordinal());
+            assertTrue(key.isShown());
+            assertEquals("", key.getText().toString());
+            key.setText("sk-silicon");
+            assertEquals("sk-silicon", store.speech().key);
+            assertEquals("sk-qwen", translating.getText().toString());
+            picture(activity, "settings-speech");
+
+            pick(activity, R.id.service, Service.Kind.DEEPSEEK.ordinal());
+            assertEquals("stays as chosen", Speech.Kind.SILICONFLOW, store.speechKind());
+            pick(activity, R.id.speech, Speech.Kind.QWEN.ordinal());
+            assertEquals("sk-qwen", key.getText().toString());
+            assertTrue(region.isShown());
+            pick(activity, R.id.speech_region, 1);
+            assertTrue(store.qwenWorld());
+            assertEquals("账号地区\n国际站（新加坡）", ((TextView) region).getText().toString());
+
+            pick(activity, R.id.speech, Speech.Kind.CUSTOM.ordinal());
+            ((EditText) activity.findViewById(R.id.speech_base)).setText("api.groq.com/openai/v1");
+            key.setText("sk-groq");
+            model.setText("whisper-large-v3-turbo");
+            assertEquals("https://api.groq.com/openai/v1/audio/transcriptions", store.speech().url);
+            assertEquals("whisper-large-v3-turbo", store.speech().model);
+            picture(activity, "settings-speech-custom");
         }
     }
 

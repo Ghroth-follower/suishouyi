@@ -16,15 +16,21 @@ final class Service {
     static final class Outgoing {
         final String url;
         final String key;
+        final String type;
         final byte[] body;
         /** On this network, so no proxy is asked. */
         final boolean nearby;
 
-        Outgoing(String url, String key, Map<String, Object> body, boolean nearby) {
+        Outgoing(String url, String key, String type, byte[] body, boolean nearby) {
             this.url = url;
             this.key = key;
-            this.body = Json.write(body).getBytes(StandardCharsets.UTF_8);
+            this.type = type;
+            this.body = body;
             this.nearby = nearby;
+        }
+
+        Outgoing(String url, String key, Map<String, Object> body, boolean nearby) {
+            this(url, key, "application/json", Json.write(body).getBytes(StandardCharsets.UTF_8), nearby);
         }
     }
 

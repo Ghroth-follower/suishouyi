@@ -82,7 +82,7 @@ final class Answer {
         return text.isEmpty() ? null : text;
     }
 
-    private static Failure refusal(int status, byte[] body) {
+    static Failure refusal(int status, byte[] body) {
         Object error = null;
         try {
             Object data = Json.parse(body);

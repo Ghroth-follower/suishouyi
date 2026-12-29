@@ -1,11 +1,17 @@
 package app.suishouyi;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -13,20 +19,28 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import java.util.List;
+import java.util.function.IntBinaryOperator;
 
-/** Opens ready to type. */
+/** Opens ready to type, or to speak. */
 public final class MainActivity extends Activity implements Engine.Watcher {
     private Engine engine;
     private EditText input;
+    private ImageButton mic;
+    /** How speaking goes: the words so far on a bar that follows the loudness, or what went wrong. */
+    private TextView speaking;
     private TextView status;
     private ListView list;
     private final Lines lines = new Lines();
+    /** The microphone was allowed a moment ago. */
+    private boolean allowed;
+    private boolean inserting;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -35,6 +49,8 @@ public final class MainActivity extends Activity implements Engine.Watcher {
         setContentView(R.layout.main);
         Ui.fit(this);
         input = findViewById(R.id.input);
+        mic = findViewById(R.id.mic);
+        speaking = findViewById(R.id.voice);
         status = findViewById(R.id.status);
         list = findViewById(R.id.lines);
         list.setAdapter(lines);
@@ -49,12 +65,17 @@ public final class MainActivity extends Activity implements Engine.Watcher {
             if (key == null || key.getAction() == KeyEvent.ACTION_DOWN) send();
             return true;
         });
-        Ui.onTyped(input, text -> engine.composing(!Texts.strip(text).isEmpty()));
+        Ui.onTyped(input, text -> {
+            engine.composing(!Texts.strip(text).isEmpty());
+            if (!inserting) engine.voice.forget();
+        });
+        mic.setOnClickListener(view -> speak());
+        speaking.setOnClickListener(view -> help());
         findViewById(R.id.send).setOnClickListener(view -> send());
-        findViewById(R.id.settings).setOnClickListener(view -> openSettings(false));
+        findViewById(R.id.settings).setOnClickListener(view -> openSettings(0));
         status.setOnClickListener(view -> {
             if (engine.choiceNeeded()) Ui.choosePc(this, engine);
-            else openSettings(true);
+            else openSettings(R.id.pc_heading);
         });
         input.requestFocus();
     }
@@ -63,12 +84,22 @@ public final class MainActivity extends Activity implements Engine.Watcher {
     protected void onStart() {
         super.onStart();
         engine.watch(this);
+        if (engine.voice.remedy == Voice.Remedy.PERMISSION && mayListen()) engine.voice.forget();
         changed();
         list.setSelection(lines.getCount() - 1);
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (allowed) engine.voice.start();
+        allowed = false;
+    }
+
+    @Override
     protected void onStop() {
+        // Nobody expects to be heard by an app that is out of sight
+        if (!isChangingConfigurations()) engine.voice.finish();
         engine.composing(false);
         engine.unwatch(this);
         super.onStop();
@@ -78,19 +109,108 @@ public final class MainActivity extends Activity implements Engine.Watcher {
     public void changed() {
         showStatus();
         showLanguages();
+        showVoice();
         lines.notifyDataSetChanged();
     }
 
     private void send() {
         String text = input.getText().toString();
+        if (engine.voice.busy() && !engine.voice.sending()) {
+            engine.voice.send(text.substring(0, selected(Math::min)), text.substring(selected(Math::max)));
+            input.setText("");
+            return;
+        }
         if (Texts.strip(text).isEmpty()) return;
         engine.submit(text);
         input.setText("");
         list.setSelection(lines.getCount() - 1);
     }
 
-    private void openSettings(boolean pc) {
-        startActivity(new Intent(this, SettingsActivity.class).putExtra(SettingsActivity.PC, pc));
+    // Speaking
+
+    private boolean mayListen() {
+        return checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void speak() {
+        if (engine.voice.state == Voice.State.LISTENING) engine.voice.finish();
+        else if (engine.voice.busy()) engine.voice.cancel();
+        else if (mayListen()) engine.voice.start();
+        else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 0);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        // Empty when the question went away without an answer
+        if (results.length == 0) return;
+        allowed = results[0] == PackageManager.PERMISSION_GRANTED;
+        if (!allowed) engine.voice.refused();
+    }
+
+    /** What a tap on the bar does. */
+    private void help() {
+        Voice.Remedy remedy = engine.voice.remedy;
+        if (remedy == Voice.Remedy.AGAIN) {
+            engine.voice.again();
+            return;
+        }
+        engine.voice.forget();
+        if (remedy == Voice.Remedy.SETTINGS) openSettings(R.id.speech_heading);
+        if (remedy == Voice.Remedy.PERMISSION) {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", getPackageName(), null)));
+        }
+    }
+
+    private void showVoice() {
+        Voice voice = engine.voice;
+        String words = voice.take();
+        if (words != null) insert(words);
+        boolean busy = voice.busy();
+        mic.setImageResource(busy ? R.drawable.ic_stop : R.drawable.ic_mic);
+        mic.setContentDescription(voice.state == Voice.State.LISTENING ? "说完了" : busy ? "取消识别" : "语音输入");
+        speaking.setTextColor(getColor(busy ? R.color.ink : R.color.warn));
+        // Of many words the latest are shown, of a long problem the beginning
+        speaking.setGravity(busy ? Gravity.BOTTOM : Gravity.TOP);
+        speaking.setEllipsize(busy ? null : TextUtils.TruncateAt.END);
+        // Reading every word aloud would be heard as speech
+        speaking.setAccessibilityLiveRegion(busy ? View.ACCESSIBILITY_LIVE_REGION_NONE
+                : View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        Ui.show(speaking, busy || !voice.problem.isEmpty());
+        findViewById(R.id.root).setKeepScreenOn(busy);
+        hearing();
+    }
+
+    @Override
+    public void hearing() {
+        Voice voice = engine.voice;
+        speaking.getBackground().setLevel(voice.level);
+        String text = voice.problem;
+        if (voice.busy()) {
+            text = !voice.soFar.isEmpty() ? voice.soFar
+                    : voice.state == Voice.State.LISTENING ? "正在听…点发送直接发出，点方块先看文字"
+                    : voice.sending() ? "正在识别，好了就发出…" : "正在识别…";
+        }
+        if (!text.contentEquals(speaking.getText())) speaking.setText(text);
+    }
+
+    private void insert(String words) {
+        Editable typed = input.getText();
+        int start = selected(Math::min);
+        int end = selected(Math::max);
+        inserting = true;
+        typed.replace(start, end, Texts.between(typed.subSequence(0, start).toString(), words,
+                typed.subSequence(end, typed.length()).toString()));
+        inserting = false;
+    }
+
+    /** The first or the last end of the selection. It may have been drawn from right to left. */
+    private int selected(IntBinaryOperator which) {
+        return which.applyAsInt(input.getSelectionStart(), input.getSelectionEnd());
+    }
+
+    private void openSettings(int heading) {
+        startActivity(new Intent(this, SettingsActivity.class).putExtra(SettingsActivity.HEADING, heading));
     }
 
     private void showStatus() {

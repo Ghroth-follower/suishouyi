@@ -37,6 +37,26 @@ final class Texts {
         return text.codePointCount(0, text.length());
     }
 
+    /** Spoken words with the spaces they need between typed ones, by PuriPuly's rule for joining speech. */
+    static String between(String before, String words, String after) {
+        return gap(before, words) + words + gap(words, after);
+    }
+
+    private static String gap(String left, String right) {
+        if (left.isEmpty() || right.isEmpty()) return "";
+        int last = left.codePointBefore(left.length());
+        int first = right.codePointAt(0);
+        boolean closes = ",.!?;:)]}%”’…".indexOf(first) >= 0;
+        return closes || isSpace(last) || isSpace(first) || isUnspaced(last) || isUnspaced(first) ? "" : " ";
+    }
+
+    /** Letters and marks of languages that do not put spaces between words. */
+    private static boolean isUnspaced(int c) {
+        return c >= 0xe00 && c <= 0xe7f || c >= 0x3000 && c <= 0x312f || c >= 0x31a0 && c <= 0x31ff
+                || c >= 0x3400 && c <= 0x9fff || c >= 0xf900 && c <= 0xfaff || c >= 0xff00 && c <= 0xff9f
+                || c >= 0x20000 && c <= 0x3ffff;
+    }
+
     /** What the chatbox shows one after another, wrapped as Python's textwrap does. */
     static List<String> pages(String text, int width) {
         if (length(text) <= width) return Collections.singletonList(text);

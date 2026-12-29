@@ -81,6 +81,18 @@
             android:paddingEnd="4dp" />
     </HorizontalScrollView>
 
+    <TextView
+        android:id="@+id/voice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/loudness"
+        android:maxLines="4"
+        android:minHeight="44dp"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
+        android:textSize="15sp"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -101,6 +113,15 @@
             android:inputType="text|textCapSentences"
             android:maxLength="1000"
             android:textSize="17sp" />
+
+        <ImageButton
+            android:id="@+id/mic"
+            android:layout_width="52dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/action"
+            android:contentDescription="语音输入"
+            android:src="@drawable/ic_mic" />
 
         <ImageButton
             android:id="@+id/send"

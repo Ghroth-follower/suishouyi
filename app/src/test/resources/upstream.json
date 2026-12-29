@@ -14614,6 +14614,245 @@ null
 ]
 }
 ],
+"uploads": [
+{
+"endpoint": "http://127.0.0.1:9000",
+"model": "whisper-1",
+"source": "en",
+"url": "http://127.0.0.1:9000/v1/audio/transcriptions",
+"key": "Bearer test-key",
+"parts": [
+{
+"name": "model",
+"file": null,
+"type": null,
+"body": "whisper-1"
+},
+{
+"name": "language",
+"file": null,
+"type": null,
+"body": "en"
+},
+{
+"name": "file",
+"file": "speech.wav",
+"type": "audio/wav",
+"body": "UklGRi4AAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQoAAAAAAABAAMD/fwGA"
+}
+]
+},
+{
+"endpoint": "http://localhost:9000/v1/",
+"model": "whisper-1",
+"source": "en",
+"url": "http://localhost:9000/v1/audio/transcriptions",
+"key": "Bearer test-key",
+"parts": [
+{
+"name": "model",
+"file": null,
+"type": null,
+"body": "whisper-1"
+},
+{
+"name": "language",
+"file": null,
+"type": null,
+"body": "en"
+},
+{
+"name": "file",
+"file": "speech.wav",
+"type": "audio/wav",
+"body": "UklGRi4AAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQoAAAAAAABAAMD/fwGA"
+}
+]
+},
+{
+"endpoint": "https://example.test/prefix",
+"model": "whisper-1",
+"source": "en",
+"url": "https://example.test/prefix/v1/audio/transcriptions",
+"key": "Bearer test-key",
+"parts": [
+{
+"name": "model",
+"file": null,
+"type": null,
+"body": "whisper-1"
+},
+{
+"name": "language",
+"file": null,
+"type": null,
+"body": "en"
+},
+{
+"name": "file",
+"file": "speech.wav",
+"type": "audio/wav",
+"body": "UklGRi4AAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQoAAAAAAABAAMD/fwGA"
+}
+]
+},
+{
+"endpoint": "https://example.test/v1/audio/transcriptions",
+"model": "whisper-1",
+"source": "en",
+"url": "https://example.test/v1/audio/transcriptions",
+"key": "Bearer test-key",
+"parts": [
+{
+"name": "model",
+"file": null,
+"type": null,
+"body": "whisper-1"
+},
+{
+"name": "language",
+"file": null,
+"type": null,
+"body": "en"
+},
+{
+"name": "file",
+"file": "speech.wav",
+"type": "audio/wav",
+"body": "UklGRi4AAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQoAAAAAAABAAMD/fwGA"
+}
+]
+},
+{
+"endpoint": "https://example.test:444/v1/realtime",
+"model": "whisper-1",
+"source": "en",
+"url": "https://example.test:444/v1/realtime/v1/audio/transcriptions",
+"key": "Bearer test-key",
+"parts": [
+{
+"name": "model",
+"file": null,
+"type": null,
+"body": "whisper-1"
+},
+{
+"name": "language",
+"file": null,
+"type": null,
+"body": "en"
+},
+{
+"name": "file",
+"file": "speech.wav",
+"type": "audio/wav",
+"body": "UklGRi4AAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQoAAAAAAABAAMD/fwGA"
+}
+]
+},
+{
+"endpoint": "http://127.0.0.1:9000",
+"model": "gpt-live-transcribe-mini",
+"source": "en",
+"url": "http://127.0.0.1:9000/v1/audio/transcriptions",
+"key": "Bearer test-key",
+"parts": [
+{
+"name": "model",
+"file": null,
+"type": null,
+"body": "gpt-live-transcribe-mini"
+},
+{
+"name": "language",
+"file": null,
+"type": null,
+"body": "en"
+},
+{
+"name": "file",
+"file": "speech.wav",
+"type": "audio/wav",
+"body": "UklGRi4AAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQoAAAAAAABAAMD/fwGA"
+}
+]
+},
+{
+"endpoint": "http://127.0.0.1:9000",
+"model": "",
+"source": "en",
+"url": "http://127.0.0.1:9000/v1/audio/transcriptions",
+"key": "Bearer test-key",
+"parts": [
+{
+"name": "language",
+"file": null,
+"type": null,
+"body": "en"
+},
+{
+"name": "file",
+"file": "speech.wav",
+"type": "audio/wav",
+"body": "UklGRi4AAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQoAAAAAAABAAMD/fwGA"
+}
+]
+},
+{
+"endpoint": "http://127.0.0.1:9000",
+"model": "whisper-1",
+"source": "zh-TW",
+"url": "http://127.0.0.1:9000/v1/audio/transcriptions",
+"key": "Bearer test-key",
+"parts": [
+{
+"name": "model",
+"file": null,
+"type": null,
+"body": "whisper-1"
+},
+{
+"name": "language",
+"file": null,
+"type": null,
+"body": "zh"
+},
+{
+"name": "file",
+"file": "speech.wav",
+"type": "audio/wav",
+"body": "UklGRi4AAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQoAAAAAAABAAMD/fwGA"
+}
+]
+},
+{
+"endpoint": "http://127.0.0.1:9000",
+"model": "whisper-1",
+"source": "ko",
+"url": "http://127.0.0.1:9000/v1/audio/transcriptions",
+"key": "Bearer test-key",
+"parts": [
+{
+"name": "model",
+"file": null,
+"type": null,
+"body": "whisper-1"
+},
+{
+"name": "language",
+"file": null,
+"type": null,
+"body": "ko"
+},
+{
+"name": "file",
+"file": "speech.wav",
+"type": "audio/wav",
+"body": "UklGRi4AAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQoAAAAAAABAAMD/fwGA"
+}
+]
+}
+],
 "pages": [
 {
 "width": 1,

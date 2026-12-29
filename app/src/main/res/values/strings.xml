@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">随手译</string>
-    <string name="empty">在下面打字，按发送，译文就会出现在 VRChat 里你的聊天框上。\n\n不填密钥也能用免费翻译。想用自己的 LLM API，点右上角设置。</string>
+    <string name="empty">在下面打字，或者点话筒说话，按发送，译文就会出现在 VRChat 里你的聊天框上。\n\n不填密钥也能用免费翻译。想用自己的 LLM API，点右上角设置。</string>
     <string name="pc_help">VRChat 里看不到测试消息时，按顺序检查：\n1. 游戏里打开圆盘菜单 → Options → OSC，确认是 Enabled。\n2. 手机和电脑连的是同一个路由器，不是访客网络。\n3. 电脑上打开“允许应用通过 Windows 防火墙”，给 VRChat 勾上“专用”。\n4. 还是找不到，就在电脑的命令提示符里输入 ipconfig，把“IPv4 地址”填到上面。</string>
     <string name="about">随手译 %1$s\n翻译提示词和规则来自 PuriPuly，许可证 AGPL-3.0-or-later。\nhttps://github.com/kapitalismho/PuriPuly-heart</string>
 </resources>
