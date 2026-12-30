@@ -1,13 +1,13 @@
 package app.suishouyi;
 
 import android.content.Context;
+import android.content.res.Resources;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -181,8 +181,14 @@ final class Engine {
                 return;
             }
             chatbox.translating(false);
-            settle(line, Line.State.UNTRANSLATED, failure.text());
+            settle(line, Line.State.UNTRANSLATED, explain(failure));
         });
+    }
+
+    private String explain(Failure failure) {
+        Resources texts = store.texts();
+        boolean settings = failure.why == Failure.Why.KEY || failure.why == Failure.Why.SETUP;
+        return settings ? texts.getString(R.string.see_settings, failure.text(texts)) : failure.text(texts);
     }
 
     private void send(Line line) {
@@ -227,7 +233,7 @@ final class Engine {
             } catch (Failure failed) {
                 failure = failed;
             } catch (InterruptedException | RuntimeException broken) {
-                failure = new Failure(Failure.Why.SETUP, 0, "出错了：" + broken);
+                failure = new Failure(Failure.Why.BROKEN, 0, String.valueOf(broken));
             }
             String result = translation;
             Failure why = failure;
@@ -237,23 +243,28 @@ final class Engine {
 
     /** Translates a fixed line with the current settings, without sending it anywhere. */
     void test(Tested tested) {
-        String target = store.target().isEmpty() ? "en" : store.target();
+        Resources texts = store.texts();
+        // The line is in the language of the app, so that must not be the target as well
+        String source = store.language();
+        String chosen = store.target();
+        String target = chosen.isEmpty() || chosen.equals(source) ? Languages.usual(source).get(0) : chosen;
         long start = SystemClock.elapsedRealtime();
-        ask("你好，今天过得怎么样？", "zh-CN", target, new ArrayList<>(), (translation, failure) -> {
+        ask(texts.getString(R.string.test_line), source, target, new ArrayList<>(), (translation, failure) -> {
             float seconds = (SystemClock.elapsedRealtime() - start) / 1000f;
-            tested.done(failure == null ? String.format(Locale.CHINA, "成功，用了 %.1f 秒：%s", seconds, translation)
-                    : failure.fullText(), failure == null);
+            tested.done(failure == null ? texts.getString(R.string.test_good, seconds, translation)
+                    : failure.fullText(texts), failure == null);
         });
     }
 
     void testChatbox(Tested tested) {
-        chatbox.show("随手译：能看到这句，就说明连上了", error -> main.post(() -> tested.done(
-                error == null ? "已发往 " + pcAddress() + "，请看 VRChat 里自己头顶的聊天框" : unsent(), error == null)));
+        Resources texts = store.texts();
+        chatbox.show(texts.getString(R.string.chatbox_line), error -> main.post(() -> tested.done(
+                error == null ? texts.getString(R.string.chatbox_sent, pcAddress()) : unsent(), error == null)));
     }
 
     private String unsent() {
-        if (!pcAddress().isEmpty()) return "发不到电脑，请检查手机的 Wi-Fi";
-        return found.isEmpty() ? "还没找到电脑" : "找到不止一台电脑，先点上面选一台";
+        return store.texts().getString(!pcAddress().isEmpty() ? R.string.unsent_offline
+                : found.isEmpty() ? R.string.unsent_no_pc : R.string.unsent_several);
     }
 
     // The PC

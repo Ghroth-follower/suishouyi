@@ -2,6 +2,7 @@ package app.suishouyi;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.res.Resources;
 import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -25,8 +26,6 @@ final class ModelPicker {
 
     /** More than this are searched instead of read. */
     private static final int SHORT = 12;
-    private static final String TITLE = "模型";
-    private static final String BY_NAME = "自己填名字";
 
     private final Activity activity;
     private final Map<String, String> known;
@@ -55,8 +54,8 @@ final class ModelPicker {
         // Chosen from all there are, or typed in version 1.1
         if (!models.contains(current)) models.add(current);
         List<String> shown = shown(models);
-        if (source != null) shown.add("更多…");
-        Ui.pick(activity, TITLE, shown.toArray(new String[0]), models.indexOf(current), index -> {
+        if (source != null) shown.add(activity.getString(R.string.more));
+        Ui.pick(activity, R.string.model, shown.toArray(new String[0]), models.indexOf(current), index -> {
             if (index < models.size()) chosen.chosen(models.get(index));
             else ask();
         });
@@ -71,8 +70,8 @@ final class ModelPicker {
             return;
         }
         AlertDialog waiting = new AlertDialog.Builder(activity)
-                .setMessage("正在读取模型列表…")
-                .setNegativeButton("取消", null)
+                .setMessage(R.string.models_loading)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
         Models.ask(from, speech, (models, failure) -> {
             // The user has left or does not want to wait
@@ -85,9 +84,9 @@ final class ModelPicker {
 
     private void list(List<String> models) {
         AlertDialog.Builder builder = new AlertDialog.Builder(activity)
-                .setTitle(TITLE)
-                .setNeutralButton(BY_NAME, (dialog, which) -> type())
-                .setNegativeButton("取消", null);
+                .setTitle(R.string.model)
+                .setNeutralButton(R.string.model_by_name, (dialog, which) -> type())
+                .setNegativeButton(R.string.cancel, null);
         if (models.size() > SHORT) {
             search(models, builder.setView(R.layout.models).show());
             return;
@@ -136,26 +135,25 @@ final class ModelPicker {
 
     private void unlisted(Failure failure) {
         new AlertDialog.Builder(activity)
-                .setTitle("读不到模型列表")
-                .setMessage(explain(failure, speech))
-                .setNeutralButton(BY_NAME, (dialog, which) -> type())
-                .setPositiveButton("知道了", null)
+                .setTitle(R.string.models_unread)
+                .setMessage(explain(failure, activity.getResources()))
+                .setNeutralButton(R.string.model_by_name, (dialog, which) -> type())
+                .setPositiveButton(R.string.ok, null)
                 .show();
     }
 
-    static String explain(Failure failure, boolean speech) {
-        if (failure.why == Failure.Why.MISSING) return "这个地址没有模型列表。请检查接口地址，或者自己填模型名。";
-        if (failure.why == Failure.Why.ANSWER) return "这个服务没有给出模型列表，可以自己填模型名。";
-        String text = failure.fullText().replace("请到设置里", "请先在上面");
-        return speech ? text.replace("翻译服务", "识别服务") : text;
+    static String explain(Failure failure, Resources texts) {
+        if (failure.why == Failure.Why.MISSING) return texts.getString(R.string.models_missing);
+        if (failure.why == Failure.Why.ANSWER) return texts.getString(R.string.models_unusable);
+        return failure.fullText(texts);
     }
 
     private void type() {
         AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle("模型名")
+                .setTitle(R.string.model_name)
                 .setView(R.layout.model_name)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("确定", (typed, which) -> {
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.ok, (typed, which) -> {
                     EditText name = ((AlertDialog) typed).findViewById(R.id.name);
                     chosen.chosen(Texts.strip(name.getText().toString()));
                 })

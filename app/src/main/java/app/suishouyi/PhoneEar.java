@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.res.Resources;
 import android.icu.util.ULocale;
 import android.os.Build;
 import android.os.Bundle;
@@ -24,10 +25,11 @@ final class PhoneEar implements Voice.Ear, RecognitionListener {
     private static final long ANSWER_MS = 10_000;
 
     private final Context context;
+    private final Resources texts;
     private final String source;
     private final Voice.Said said;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final Runnable silent = () -> give("没有回应");
+    private final Runnable silent = () -> give(R.string.ear_silent);
     /** Nothing goes through here, see {@link #introduce}. */
     private final ServiceConnection introduction = new ServiceConnection() {
         @Override
@@ -41,8 +43,9 @@ final class PhoneEar implements Voice.Ear, RecognitionListener {
     private SpeechRecognizer recognizer;
     private String soFar = "";
 
-    PhoneEar(Context context, String source, Voice.Said said) {
+    PhoneEar(Context context, Resources texts, String source, Voice.Said said) {
         this.context = context;
+        this.texts = texts;
         this.source = source;
         this.said = said;
     }
@@ -58,7 +61,7 @@ final class PhoneEar implements Voice.Ear, RecognitionListener {
     @Override
     public void start() {
         if (!exists(context)) {
-            said.failed("这部手机没有开放自带的语音识别，点这里换一个", Voice.Remedy.SETTINGS);
+            said.failed(texts.getString(R.string.phone_ear_missing), Voice.Remedy.SETTINGS);
             return;
         }
         main.postDelayed(silent, READY_MS);
@@ -155,7 +158,11 @@ final class PhoneEar implements Voice.Ear, RecognitionListener {
             return;
         }
         cancel();
-        said.failed("手机自带的语音识别用不了（" + reason + "），点这里换一个", Voice.Remedy.SETTINGS);
+        said.failed(texts.getString(R.string.phone_ear_failed, reason), Voice.Remedy.SETTINGS);
+    }
+
+    private void give(int reason, Object... about) {
+        give(texts.getString(reason, about));
     }
 
     private static String best(Bundle results) {
@@ -212,17 +219,17 @@ final class PhoneEar implements Voice.Ear, RecognitionListener {
                 break;
             case SpeechRecognizer.ERROR_NETWORK:
             case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
-                give("连不上网络");
+                give(R.string.ear_offline);
                 break;
             case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED:
             case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE:
-                give("不支持" + Languages.chinese(source));
+                give(R.string.ear_language, Languages.shown(source, texts));
                 break;
             case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
-                give("没有权限");
+                give(R.string.ear_forbidden);
                 break;
             default:
-                give("错误 " + error);
+                give(R.string.ear_error, error);
         }
     }
 

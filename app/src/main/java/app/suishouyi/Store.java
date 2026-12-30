@@ -2,6 +2,8 @@ package app.suishouyi;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
+import android.os.LocaleList;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,10 +16,21 @@ final class Store {
     private static final int LINES = 50;
     private static final int CHIPS = 6;
 
+    private final Context context;
     private final SharedPreferences saved;
 
     Store(Context context) {
+        this.context = context;
         saved = context.getSharedPreferences("app", Context.MODE_PRIVATE);
+        if (!saved.contains("source")) begin();
+    }
+
+    /** Suits the settings to the phone. Until version 1.2 everybody began with Chinese, and whoever did keeps it. */
+    private void begin() {
+        // The resources would tell the first language that the app itself knows, not the user's first
+        String own = saved.getAll().isEmpty() ? Languages.of(LocaleList.getDefault().get(0)) : "zh-CN";
+        set("source", own);
+        if (!own.equals("zh-CN")) set("qwen.world", 1);
     }
 
     String get(String name, String otherwise) {
@@ -39,16 +52,16 @@ final class Store {
     // Languages
 
     String target() {
-        return get("target", "en");
+        return get("target", Languages.usual(source()).get(0));
     }
 
     String source() {
-        return get("source", "zh-CN");
+        return get("source", Languages.AUTO);
     }
 
     /** Languages one tap away. */
     List<String> chips() {
-        return new ArrayList<>(Arrays.asList(get("chips", "en,ja,ko").split(",")));
+        return new ArrayList<>(Arrays.asList(get("chips", String.join(",", Languages.usual(source()))).split(",")));
     }
 
     void choose(String target) {
@@ -58,6 +71,21 @@ final class Store {
         chips.add(0, target);
         while (chips.size() > CHIPS) chips.remove(chips.size() - 1);
         set("chips", String.join(",", chips));
+    }
+
+    /** What the app itself was told to speak. Empty is the phone's language. */
+    String appLanguage() {
+        return get("app.language", "");
+    }
+
+    /** One of {@link Languages#APP}, also on a phone in any other language. */
+    String language() {
+        return appLanguage().isEmpty() ? context.getString(R.string.language) : appLanguage();
+    }
+
+    /** The app's words for everything that is no screen and so has none of its own. */
+    Resources texts() {
+        return context.createConfigurationContext(Languages.only(language())).getResources();
     }
 
     // Translation
@@ -104,14 +132,14 @@ final class Store {
         if (kind == Service.Kind.INDEX) return Service.index();
         String key = key(kind);
         if (kind != Service.Kind.CUSTOM) {
-            if (key.isEmpty()) throw setup("还没填密钥，请到设置里填");
+            if (key.isEmpty()) throw Failure.setup(R.string.setup_no_key);
             return new Service(kind, key, model(kind),
                     qwenWorld() ? Service.QWEN_WORLD : Service.QWEN_CHINA, null);
         }
         String base = usable(get(of(kind, "base"), ""), "/chat/completions", key);
-        if (model(kind).isEmpty()) throw setup("还没选模型，请到设置里选");
+        if (model(kind).isEmpty()) throw Failure.setup(R.string.setup_no_model);
         Map<String, Object> extra = Service.extra(get(of(kind, "extra"), ""));
-        if (extra == null) throw setup("附加参数不对，请到设置里检查");
+        if (extra == null) throw Failure.setup(R.string.setup_extra);
         return new Service(kind, key, model(kind), base, extra);
     }
 
@@ -122,7 +150,7 @@ final class Store {
         if (kind == Service.Kind.CUSTOM) {
             return Models.request(usable(get(of(kind, "base"), ""), "/chat/completions", key), key);
         }
-        if (key.isEmpty()) throw setup("还没填密钥，请到设置里填");
+        if (key.isEmpty()) throw Failure.setup(R.string.setup_no_key);
         return Models.request(kind == Service.Kind.DEEPSEEK ? Service.DEEPSEEK_BASE
                 : qwenWorld() ? Service.QWEN_WORLD : Service.QWEN_CHINA, key);
     }
@@ -137,11 +165,11 @@ final class Store {
     }
 
     private static String usable(String typed, String path, String key) throws Failure {
-        if (Texts.strip(typed).isEmpty()) throw setup("还没填接口地址，请到设置里填");
+        if (Texts.strip(typed).isEmpty()) throw Failure.setup(R.string.setup_no_base);
         String base = customBase(typed, path);
-        if (base == null) throw setup("接口地址不对，请到设置里检查");
+        if (base == null) throw Failure.setup(R.string.setup_base);
         if (base.startsWith("http:") && !key.isEmpty() && !Service.isNearby(base)) {
-            throw setup("这个接口地址没有加密，会泄露密钥。请改用 https 开头的地址");
+            throw Failure.setup(R.string.setup_open);
         }
         return base;
     }
@@ -170,7 +198,7 @@ final class Store {
         Speech.Kind kind = speechKind();
         String key = Texts.strip(get(of(kind, "key"), ""));
         if (kind != Speech.Kind.CUSTOM) {
-            if (key.isEmpty()) throw setup("还没填密钥，请到设置里填");
+            if (key.isEmpty()) throw Failure.setup(R.string.setup_no_key);
             return Speech.known(kind, key, qwenWorld());
         }
         String base = usable(get(of(kind, "base"), ""), Speech.PATH, key);
@@ -185,10 +213,6 @@ final class Store {
     Service.Outgoing speechModels() throws Failure {
         String key = Texts.strip(get(of(Speech.Kind.CUSTOM, "key"), ""));
         return Models.request(Speech.versioned(usable(get(of(Speech.Kind.CUSTOM, "base"), ""), Speech.PATH, key)), key);
-    }
-
-    private static Failure setup(String text) {
-        return new Failure(Failure.Why.SETUP, 0, text);
     }
 
     // Memory

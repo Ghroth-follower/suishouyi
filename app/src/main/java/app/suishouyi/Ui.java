@@ -3,6 +3,7 @@ package app.suishouyi;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.res.Resources;
 import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.os.Build;
@@ -52,14 +53,14 @@ final class Ui {
         });
     }
 
-    static void pick(Activity activity, String title, CharSequence[] choices, int current, Picked picked) {
+    static void pick(Activity activity, int title, CharSequence[] choices, int current, Picked picked) {
         new AlertDialog.Builder(activity)
                 .setTitle(title)
                 .setSingleChoiceItems(choices, current, (dialog, index) -> {
                     dialog.dismiss();
                     picked.picked(index);
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show();
     }
 
@@ -67,26 +68,27 @@ final class Ui {
         List<Discovery.Found> found = new ArrayList<>(engine.found);
         CharSequence[] names = new CharSequence[found.size()];
         for (int i = 0; i < names.length; i++) names[i] = found.get(i).address;
-        pick(activity, "发到哪台电脑？", names, -1, index -> engine.choose(found.get(index)));
+        pick(activity, R.string.pc_which, names, -1, index -> engine.choose(found.get(index)));
     }
 
     /** Where lines go, for the user. */
-    static String describe(Engine engine) {
+    static String describe(Engine engine, Resources texts) {
         String address = engine.pcAddress();
-        if (engine.pcSeen()) return "VRChat 在 " + address;
+        if (engine.pcSeen()) return texts.getString(R.string.pc_seen, address);
         if (engine.choiceNeeded()) {
-            return engine.found.size() > 1 ? "找到 " + engine.found.size() + " 台电脑，点这里选一台"
-                    : "VRChat 在另一台电脑 " + engine.found.get(0).address + "，点这里换";
+            return engine.found.size() > 1 ? texts.getString(R.string.pc_several, engine.found.size())
+                    : texts.getString(R.string.pc_other, engine.found.get(0).address);
         }
-        if (address.isEmpty()) return engine.missed ? "没找到电脑，点这里看怎么办" : "正在找电脑上的 VRChat…";
-        return "发往 " + address + (engine.missed ? "，没查到 VRChat" : "");
+        if (address.isEmpty()) return texts.getString(engine.missed ? R.string.pc_missed : R.string.pc_searching);
+        return texts.getString(engine.missed ? R.string.pc_blind_missed : R.string.pc_blind, address);
     }
 
-    static CharSequence[] languages() {
+    static CharSequence[] languages(Resources texts) {
         CharSequence[] names = new CharSequence[Languages.ALL.size()];
         for (int i = 0; i < names.length; i++) {
             Languages.Language one = Languages.ALL.get(i);
-            names[i] = one.chinese.equals(one.own) ? one.chinese : one.chinese + "  " + one.own;
+            String shown = Languages.shown(one.code, texts);
+            names[i] = shown.equals(one.own) ? shown : shown + "  " + one.own;
         }
         return names;
     }
@@ -99,9 +101,10 @@ final class Ui {
     }
 
     /** A setting with its value below. */
-    static void row(TextView view, String title, String value) {
-        SpannableString text = new SpannableString(title + "\n" + value);
-        int start = title.length() + 1;
+    static void row(TextView view, int title, String value) {
+        String above = view.getContext().getString(title) + "\n";
+        SpannableString text = new SpannableString(above + value);
+        int start = above.length();
         text.setSpan(new RelativeSizeSpan(0.875f), start, text.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new ForegroundColorSpan(view.getContext().getColor(R.color.quiet)), start, text.length(),
                 Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);

@@ -1,5 +1,6 @@
 package app.suishouyi;
 
+import android.content.res.Resources;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -18,6 +19,7 @@ final class ServiceEar implements Voice.Ear, Recording.Heard {
         return thread;
     });
 
+    private final Resources texts;
     private final Speech speech;
     private final String source;
     private final Voice.Said said;
@@ -31,7 +33,8 @@ final class ServiceEar implements Voice.Ear, Recording.Heard {
     private boolean cancelled;
     private Http asked;
 
-    ServiceEar(Speech speech, String source, Voice.Said said) {
+    ServiceEar(Resources texts, Speech speech, String source, Voice.Said said) {
+        this.texts = texts;
         this.speech = speech;
         this.source = source;
         this.said = said;
@@ -69,7 +72,7 @@ final class ServiceEar implements Voice.Ear, Recording.Heard {
 
     @Override
     public void failed() {
-        main.post(() -> said.failed("麦克风打不开，可能正被别的应用占用", Voice.Remedy.NONE));
+        main.post(() -> said.failed(texts.getString(R.string.microphone_broken), Voice.Remedy.NONE));
     }
 
     @Override
@@ -80,7 +83,7 @@ final class ServiceEar implements Voice.Ear, Recording.Heard {
             said.recognizing();
             if (sound.length < SHORTEST) said.done("");
             else if (audible) ask();
-            else said.failed("没听到声音，麦克风可能被关掉或被别的应用占用了", Voice.Remedy.NONE);
+            else said.failed(texts.getString(R.string.microphone_silent), Voice.Remedy.NONE);
         });
     }
 
@@ -111,7 +114,7 @@ final class ServiceEar implements Voice.Ear, Recording.Heard {
 
     private void answered(String text, Failure failure) {
         if (failure == null) said.done(text);
-        else said.failed(explain(failure), remedy(failure.why));
+        else said.failed(explain(failure, texts), remedy(failure.why));
     }
 
     private static Voice.Remedy remedy(Failure.Why why) {
@@ -125,13 +128,11 @@ final class ServiceEar implements Voice.Ear, Recording.Heard {
         }
     }
 
-    static String explain(Failure failure) {
-        String text = failure.text().replace("翻译服务", "识别服务").replace("请到设置里", "点这里");
-        // A key or a balance could be that of the translation as well
-        if (!text.contains("识别")) text = "语音识别：" + text;
+    /** What is wrong, and what a tap does about it. */
+    static String explain(Failure failure, Resources texts) {
         Voice.Remedy remedy = remedy(failure.why);
-        if (remedy == Voice.Remedy.AGAIN) text += "，点这里重试";
-        else if (remedy == Voice.Remedy.SETTINGS && !text.contains("点这里")) text += "，点这里打开设置";
+        String text = texts.getString(remedy == Voice.Remedy.AGAIN ? R.string.voice_retry
+                : remedy == Voice.Remedy.SETTINGS ? R.string.voice_settings : R.string.voice_problem, failure.text(texts));
         // The settings have no test for this, so the service's own words have to show up here
         boolean unclear = failure.why == Failure.Why.REFUSED || failure.why == Failure.Why.MISSING;
         return unclear && !failure.detail.isEmpty() ? text + "\n" + failure.detail : text;

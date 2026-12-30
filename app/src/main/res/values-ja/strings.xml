@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language">ja</string>
+    <string name="app_name">Suishouyi</string>
+    <string name="settings">設定</string>
+    <string name="back">戻る</string>
+    <string name="cancel">キャンセル</string>
+    <string name="ok">OK</string>
+    <string name="more">その他…</string>
+
+    <!-- Typing and lines -->
+    <string name="empty">下に入力するか、マイクをタップして話し、送信をタップしてください。VRChatの自分のチャットボックスに訳文が表示されます。\n\nAPIキーがなくても無料で翻訳できます。自分のLLM APIを使うときは、右上の設定を開いてください。</string>
+    <string name="type_here">入力して送信</string>
+    <string name="send">送信</string>
+    <string name="original">原文</string>
+    <string name="translate_into">翻訳先の言語</string>
+    <string name="translating_into">%1$sに翻訳中…</string>
+    <string name="sending">送信中…</string>
+    <string name="sent">送信済み</string>
+    <string name="unfinished">前回は送信が終わりませんでした</string>
+    <string name="retry">再試行</string>
+    <string name="send_original">原文を送信</string>
+    <string name="send_again">もう一度送信</string>
+    <string name="copy">コピー</string>
+    <string name="copy_translation">訳文をコピー</string>
+    <string name="edit_and_send">編集して送信</string>
+
+    <!-- Where lines go -->
+    <string name="pc_seen">VRChat：%1$s</string>
+    <string name="pc_several">PCが%1$d台見つかりました。タップして選択</string>
+    <string name="pc_other">VRChatは別のPC（%1$s）にあります。タップして切り替え</string>
+    <string name="pc_searching">PCのVRChatを探しています…</string>
+    <string name="pc_missed">PCが見つかりません。タップして対処方法を見る</string>
+    <string name="pc_blind">送信先：%1$s</string>
+    <string name="pc_blind_missed">送信先：%1$s（VRChatは見つかりません）</string>
+    <string name="pc_which">どのPCに送信しますか？</string>
+    <string name="unsent_offline">PCに送信できません。スマホのWi-Fiを確認してください</string>
+    <string name="unsent_no_pc">PCがまだ見つかっていません</string>
+    <string name="unsent_several">PCが複数見つかりました。上をタップして選んでください</string>
+
+    <!-- Speaking -->
+    <string name="speak">音声入力</string>
+    <string name="stop_listening">録音を終了</string>
+    <string name="stop_recognizing">認識をキャンセル</string>
+    <string name="listening">聞き取り中… 送信をタップするとすぐに送信、■をタップすると先に文字を確認できます</string>
+    <string name="recognizing">認識中…</string>
+    <string name="recognizing_to_send">認識中… 終わりしだい送信します</string>
+    <string name="not_understood">聞き取れませんでした。もう一度話してください</string>
+    <string name="microphone_forbidden">マイクの使用が許可されていません。タップして許可</string>
+    <string name="microphone_broken">マイクを使えません。ほかのアプリが使用中かもしれません</string>
+    <string name="microphone_silent">音が入っていません。マイクがオフか、ほかのアプリが使用中かもしれません</string>
+    <string name="phone_ear_missing">このスマホの音声認識は、ほかのアプリからは使えません。タップして別のものを選択</string>
+    <string name="phone_ear_failed">スマホの音声認識を使えません（%1$s）。タップして別のものを選択</string>
+    <string name="ear_silent">応答なし</string>
+    <string name="ear_offline">接続できません</string>
+    <string name="ear_language">%1$sに非対応</string>
+    <string name="ear_forbidden">権限なし</string>
+    <string name="ear_error">エラー %1$d</string>
+
+    <!-- What went wrong -->
+    <string name="see_settings">%1$s。設定を確認してください</string>
+    <string name="voice_problem">音声認識：%1$s</string>
+    <string name="voice_retry">音声認識：%1$s。タップして再試行</string>
+    <string name="voice_settings">音声認識：%1$s。タップして設定を開く</string>
+    <string name="with_status">%1$s（%2$d）</string>
+    <string name="fail_key">APIキーが正しくありません</string>
+    <string name="fail_denied">このAPIキーには権限がありません</string>
+    <string name="fail_balance">残高が足りません。チャージするか、別のサービスを選んでください</string>
+    <string name="fail_limit">リクエストが多すぎるか、利用枠を使い切りました。しばらくしてからお試しください</string>
+    <string name="fail_missing">このモデルまたはAPIのURLが見つかりません</string>
+    <string name="fail_refused">サービスがリクエストを受け付けませんでした</string>
+    <string name="fail_long">長すぎます。何回かに分けて送信してください</string>
+    <string name="fail_server">サービスで一時的なエラーが起きています</string>
+    <string name="fail_timeout">サービスから時間内に応答がありませんでした</string>
+    <string name="fail_network">サービスに接続できません。スマホの通信状態を確認してください</string>
+    <string name="fail_answer">サービスの応答を利用できませんでした</string>
+    <string name="fail_broken">エラーが発生しました：%1$s</string>
+    <string name="setup_no_key">APIキーが入力されていません</string>
+    <string name="setup_key">APIキーに、空白や全角文字など使えない文字が入っています</string>
+    <string name="setup_no_base">APIのURLが入力されていません</string>
+    <string name="setup_base">APIのURLが正しくありません</string>
+    <string name="setup_open">このURLは暗号化されていないため、APIキーが漏れるおそれがあります。https で始まるURLを使ってください</string>
+    <string name="setup_no_model">モデルが選ばれていません</string>
+    <string name="setup_extra">追加パラメータが正しくありません</string>
+
+    <!-- Settings: translation -->
+    <string name="translation">翻訳サービス</string>
+    <string name="service">使用中のサービス</string>
+    <string-array name="services">
+        <item>無料（bilibiliのIndex、APIキー不要）</item>
+        <item>DeepSeek</item>
+        <item>Qwen（Alibaba Cloud）</item>
+        <item>OpenAI</item>
+        <item>OpenRouter</item>
+        <item>その他（OpenAI互換のAPI）</item>
+    </string-array>
+    <string-array name="service_notes">
+        <item>PuriPulyに用意されている無料のサービスです。公開サービスなので、制限されたり終了したりすることがあります。</item>
+        <item>APIキーは platform.deepseek.com で作成します。料金は使った分だけかかります。</item>
+        <item>APIキーは Alibaba Cloud Model Studio で作成します。料金は使った分だけかかります。</item>
+        <item>APIキーは platform.openai.com で作成します。料金は使った分だけかかります。</item>
+        <item>APIキーは openrouter.ai で作成します。料金は使った分だけかかります。</item>
+        <item>Google Gemini、Groq、Mistral などのサービスや、自分のPCのOllamaを使えます。</item>
+    </string-array>
+    <string name="base">APIのURL（例：https://generativelanguage.googleapis.com/v1beta/openai）</string>
+    <string name="key">APIキー</string>
+    <string name="key_optional">APIキー（自分のPCのサービスなら不要）</string>
+    <string name="show">表示</string>
+    <string name="hide">隠す</string>
+    <string name="region">アカウントの地域</string>
+    <string-array name="regions">
+        <item>中国本土（北京）</item>
+        <item>国際（シンガポール）</item>
+    </string-array>
+    <string name="extra">追加パラメータ（省略可）。例えば思考をオフにするには {\"reasoning_effort\": \"none\"}</string>
+    <string name="test">翻訳をテスト</string>
+    <string name="testing">翻訳中…</string>
+    <string name="test_line">こんにちは、今日はどんな一日だった？</string>
+    <string name="test_good">成功（%1$.1f秒）：%2$s</string>
+
+    <!-- Settings: models -->
+    <string name="model">モデル</string>
+    <string name="model_none">未選択。タップして選択</string>
+    <string name="speech_model_none">未選択（自分のPCのサービスなら不要なこともあります）</string>
+    <string name="model_usual">%1$s（おすすめ）</string>
+    <string name="model_dearer">%1$s（料金は高め）</string>
+    <string name="model_dearest">%1$s（料金は最も高い）</string>
+    <string name="model_by_name">名前を入力</string>
+    <string name="model_name">モデル名</string>
+    <string name="model_name_hint">サービスのドキュメントの表記どおりに入力</string>
+    <string name="models_loading">モデルの一覧を読み込み中…</string>
+    <string name="models_search">検索（例：flash）</string>
+    <string name="models_none">見つかりません。別の言葉でお試しください</string>
+    <string name="models_unread">モデルの一覧を読み込めません</string>
+    <string name="models_missing">このURLにはモデルの一覧がありません。APIのURLを確認するか、モデル名を自分で入力してください。</string>
+    <string name="models_unusable">このサービスからはモデルの一覧を取得できませんでした。モデル名を自分で入力できます。</string>
+
+    <!-- Settings: speech -->
+    <string name="speech">音声認識</string>
+    <string-array name="ears">
+        <item>スマホの音声認識（APIキー不要）</item>
+        <item>DeepSeek</item>
+        <item>Qwen（Alibaba Cloud）</item>
+        <item>OpenAI</item>
+        <item>OpenRouter</item>
+        <item>SiliconFlow（SenseVoice、無料）</item>
+        <item>その他（OpenAI互換のAPI）</item>
+    </string-array>
+    <string-array name="ear_notes">
+        <item>ほかのアプリからは音声認識を使えないスマホもあります。使えないときは、上で別のものを選んでください。</item>
+        <item>日本語、英語、中国語、韓国語など21言語に対応しています。APIキーは platform.deepseek.com で作成します。料金は使った分だけかかります。</item>
+        <item>Qwen-Audio 3.1 ASR。APIキーは Alibaba Cloud Model Studio で作成します。料金は使った分だけかかります。</item>
+        <item>GPT Transcribe。APIキーは platform.openai.com で作成します。料金は使った分だけかかります。</item>
+        <item>Qwen-Audio 3.1 ASR。APIキーは openrouter.ai で作成します。料金は使った分だけかかります。</item>
+        <item>日本語、英語、中国語、広東語、韓国語に対応しています。今のところ無料です。APIキーは cloud.siliconflow.cn（中国本土向けのサイト）で作成します。</item>
+        <item>/audio/transcriptions に対応したサービスなら使えます。自分のPCのサービスも使えます。</item>
+    </string-array>
+    <string name="ear_missing_note">このスマホの音声認識は、ほかのアプリからは使えません。上で別のものを選んでください。</string>
+    <string name="ear_shared_note">翻訳と同じAPIキーを使います。料金は使った分だけかかります。</string>
+    <string name="speech_base">APIのURL（例：https://api.groq.com/openai/v1）</string>
+
+    <!-- Settings: language and memory. "Language" is for people who cannot read the rest -->
+    <string name="language_and_memory">言語と記憶</string>
+    <string name="source">自分が書く・話す言語</string>
+    <string name="auto">自動検出</string>
+    <string name="app_language">アプリの表示言語（Language）</string>
+    <string name="as_phone">スマホの設定に合わせる</string>
+    <string name="memory_lines">覚えておく発言の数</string>
+    <string name="memory_time">覚えておく時間</string>
+    <string name="memory_none">覚えない</string>
+    <plurals name="last_lines">
+        <item quantity="other">直近の%1$d件</item>
+    </plurals>
+    <plurals name="last_minutes">
+        <item quantity="other">直近の%1$d分</item>
+    </plurals>
+    <plurals name="last_hours">
+        <item quantity="other">直近の%1$d時間</item>
+    </plurals>
+    <string name="forget">チャット履歴と記憶を消去</string>
+    <string name="forget_question">チャット履歴と翻訳用の記憶を消去しますか？</string>
+    <string name="forget_yes">消去</string>
+
+    <!-- Settings: PC -->
+    <string name="pc">PC</string>
+    <string name="connection">接続</string>
+    <string name="search_again">見つかりません。タップしてもう一度探す</string>
+    <string name="pc_address">PCのIPアドレス（空欄なら自動で探します）</string>
+    <string name="pc_port">ポート（変更していなければ空欄）</string>
+    <string name="chatbox_test">テストメッセージを送信</string>
+    <string name="chatbox_line">Suishouyi：これが読めれば接続できています</string>
+    <string name="chatbox_sent">%1$sに送信しました。VRChatで自分の頭上のチャットボックスを見てください</string>
+    <string name="pc_help">VRChatにテストメッセージが表示されないときは、次の順に確認してください。\n1. VRChatでアクションメニュー（円形のメニュー）→ Options → OSC を開き、Enabled になっているか確認します。\n2. スマホとPCが同じルーターにつながっているか確認します。ゲスト用のネットワークでは使えません。\n3. PCで「ファイアウォールによるアプリケーションの許可」を開き、VRChatの「プライベート」にチェックを入れます。\n4. それでも見つからないときは、PCのコマンドプロンプトで ipconfig を実行し、「IPv4 アドレス」を上の欄に入力します。</string>
+    <string name="with_original">訳文の前に原文を付ける</string>
+
+    <!-- Settings: about -->
+    <string name="about">このアプリについて</string>
+    <string name="about_text">Suishouyi %1$s（ライセンス：AGPL-3.0-or-later）\nhttps://github.com/Ghroth-follower/suishouyi\n\n翻訳用のプロンプトと規則はPuriPulyのものです（ライセンスは同じ）\nhttps://github.com/kapitalismho/PuriPuly-heart</string>
+</resources>

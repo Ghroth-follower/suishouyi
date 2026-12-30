@@ -61,8 +61,6 @@ public class TranslatorTest {
         try (Fakes.Chat chat = new Fakes.Chat((number, request) -> replies[number])) {
             for (Failure.Why why : whys) assertEquals(why, failure(chat.service(), "好").why);
         }
-        assertEquals("密钥不对，请到设置里检查（401）\nInvalid API key",
-                new Failure(Failure.Why.KEY, 401, "Invalid API key").fullText());
         // Nobody listens there any more
         Service gone = new Service(Service.Kind.CUSTOM, "", "model", "http://127.0.0.1:1/v1", Collections.emptyMap());
         assertEquals(Failure.Why.NETWORK, failure(gone, "好").why);

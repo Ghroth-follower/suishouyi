@@ -26,7 +26,7 @@ final class Http {
     <T> T ask(Service.Outgoing out, int millis, Reader<T> reader) throws Failure {
         for (int i = 0; i < out.key.length(); i++) {
             if (out.key.charAt(i) <= ' ' || out.key.charAt(i) > '~') {
-                throw new Failure(Failure.Why.SETUP, 0, "密钥里有空格或中文等不能用的字符，请重新粘贴");
+                throw Failure.setup(R.string.setup_key);
             }
         }
         long end = System.nanoTime() + millis * 1_000_000L;

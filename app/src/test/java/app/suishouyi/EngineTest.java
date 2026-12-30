@@ -15,6 +15,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.util.Arrays;
@@ -23,6 +24,7 @@ import java.util.function.BooleanSupplier;
 
 /** From the typed line to the packets VRChat gets. */
 @RunWith(RobolectricTestRunner.class)
+@Config(qualifiers = "zh-rCN")
 public class EngineTest {
     private Fakes.Vrchat vrchat;
     private Fakes.Chat chat;
@@ -117,7 +119,7 @@ public class EngineTest {
         Line good = submit("好的");
         settled();
         assertEquals(Line.State.UNTRANSLATED, bad.state);
-        assertEquals("翻译服务暂时出错", bad.problem);
+        assertEquals("服务暂时出错", bad.problem);
         assertEquals(Line.State.SENT, good.state);
         assertEquals(Collections.singletonList("T(好的)"), vrchat.chatbox(1, 2000));
         engine.retry(bad);
@@ -237,23 +239,23 @@ public class EngineTest {
     public void incompleteSettingsAreExplained() throws Exception {
         Store store = engine.store;
         store.setKind(Service.Kind.DEEPSEEK);
-        assertEquals("还没填密钥，请到设置里填", problem());
+        assertEquals("密钥还没填好，请到设置里检查", problem());
         store.set("DEEPSEEK.key", "密 钥");
-        assertEquals("密钥里有空格或中文等不能用的字符，请重新粘贴", problem());
+        assertEquals("密钥里有空格或中文等不能用的字符，请到设置里检查", problem());
         store.setKind(Service.Kind.CUSTOM);
         store.set("CUSTOM.extra", "{oops");
         assertEquals("附加参数不对，请到设置里检查", problem());
         store.set("CUSTOM.extra", "");
         store.set("CUSTOM.model", " ");
-        assertEquals("还没选模型，请到设置里选", problem());
+        assertEquals("模型还没选好，请到设置里检查", problem());
         store.set("CUSTOM.model", "m");
         store.set("CUSTOM.base", " ");
-        assertEquals("还没填接口地址，请到设置里填", problem());
+        assertEquals("接口地址还没填好，请到设置里检查", problem());
         store.set("CUSTOM.base", "not an address");
         assertEquals("接口地址不对，请到设置里检查", problem());
         store.set("CUSTOM.base", "http://api.example.com/v1");
         store.set("CUSTOM.key", "sk-1");
-        assertEquals("这个接口地址没有加密，会泄露密钥。请改用 https 开头的地址", problem());
+        assertEquals("这个接口地址没有加密，会泄露密钥，要用 https 开头的，请到设置里检查", problem());
         assertEquals(0, chat.requests.size());
     }
 

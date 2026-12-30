@@ -16,8 +16,8 @@ android {
         minSdk = 26
         // 37 would ask for a permission before anything on the local network is reachable
         targetSdk = 36
-        versionCode = 3
-        versionName = '1.2'
+        versionCode = 4
+        versionName = '1.3'
     }
     buildFeatures {
         buildConfig = true
@@ -45,14 +45,14 @@ android {
         }
     }
     lint {
-        // The only language is Chinese, so texts live where they are used
-        disable 'HardcodedText', 'SetTextI18n'
         // See targetSdk above
         disable 'OldTargetApi', 'GradleDependency'
         // The style of all fields turns autofill off
         disable 'Autofill'
         warningsAsErrors = true
     }
+    // People may choose another language than the phone's
+    bundle.language.enableSplit = false
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false

@@ -1,5 +1,6 @@
 package app.suishouyi;
 
+import android.content.res.Resources;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -27,17 +28,17 @@ final class Models {
             + "|voxtral|parakeet");
 
     /** Those worth choosing and how they are shown. All of them can answer without thinking first. */
-    static Map<String, String> known(Service.Kind kind) {
+    static Map<String, String> known(Service.Kind kind, Resources texts) {
         Map<String, String> known = new LinkedHashMap<>();
         switch (kind) {
             case DEEPSEEK:
-                known.put(Service.DEEPSEEK_MODEL, "DeepSeek V4.1 Flash（推荐）");
-                known.put("deepseek-v4-pro", "DeepSeek V4 Pro（更贵）");
+                known.put(Service.DEEPSEEK_MODEL, texts.getString(R.string.model_usual, "DeepSeek V4.1 Flash"));
+                known.put("deepseek-v4-pro", texts.getString(R.string.model_dearer, "DeepSeek V4 Pro"));
                 break;
             case QWEN:
-                known.put(Service.QWEN_MODEL, "Qwen3.8 Flash（推荐）");
-                known.put("qwen3.7-plus", "Qwen3.7 Plus（更贵）");
-                known.put("qwen4-max", "Qwen4 Max（最贵）");
+                known.put(Service.QWEN_MODEL, texts.getString(R.string.model_usual, "Qwen3.8 Flash"));
+                known.put("qwen3.7-plus", texts.getString(R.string.model_dearer, "Qwen3.7 Plus"));
+                known.put("qwen4-max", texts.getString(R.string.model_dearest, "Qwen4 Max"));
                 break;
             case OPENROUTER:
                 known.put(Service.GEMMA, "Gemma 4");

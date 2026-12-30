@@ -44,7 +44,7 @@ import java.util.List;
 /** Both screens on the framework itself. Leaves pictures of them in build/screens. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w392dp-h720dp-xhdpi")
+@Config(qualifiers = "zh-rCN-w392dp-h720dp-xhdpi")
 public class ScreensTest {
     private Fakes.Vrchat vrchat;
     private Fakes.Chat chat;
@@ -80,8 +80,9 @@ public class ScreensTest {
         picture(activity.getWindow().getDecorView(), name);
     }
 
-    private static void picture(View root, String name) throws Exception {
+    static void picture(View root, String name) throws Exception {
         Bitmap bitmap = Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(root.getContext().getColor(R.color.ground));
         root.draw(new Canvas(bitmap));
         File file = new File("build/screens/" + RuntimeEnvironment.getApiLevel() + "-" + name + ".png");
         file.getParentFile().mkdirs();
@@ -100,7 +101,9 @@ public class ScreensTest {
         EngineTest.await(() -> engine.lines.get(before).state != Line.State.WORKING);
     }
 
-    private static TextView chip(Activity activity, String text) {
+    /** The chip of a language. What it is called depends on the version of Android as well. */
+    static TextView chip(Activity activity, String language) {
+        String text = Languages.shown(language, activity.getResources());
         ViewGroup row = activity.findViewById(R.id.languages);
         for (int i = 0; i < row.getChildCount(); i++) {
             TextView chip = (TextView) row.getChildAt(i);
@@ -116,11 +119,11 @@ public class ScreensTest {
 
     private void conversation(Activity activity) throws Exception {
         type(activity, "哈哈哈你这个模型也太可爱了吧！在哪买的？");
-        chip(activity, "日语").performClick();
+        chip(activity, "ja").performClick();
         type(activity, "我先去吃个饭，等会儿回来找你们玩");
-        chip(activity, "原文").performClick();
+        chip(activity, Languages.ORIGINAL).performClick();
         type(activity, "晚点见～");
-        chip(activity, "韩语").performClick();
+        chip(activity, "ko").performClick();
         type(activity, "刚刚卡了一下");
         EngineTest.await(() -> true);
     }
@@ -131,7 +134,7 @@ public class ScreensTest {
             MainActivity activity = controller.get();
             assertTrue(activity.findViewById(R.id.input).hasFocus());
             assertEquals(View.VISIBLE, activity.findViewById(R.id.empty).getVisibility());
-            assertTrue(chip(activity, "英语").isSelected());
+            assertTrue(chip(activity, "en").isSelected());
             picture(activity, "empty");
 
             conversation(activity);
@@ -139,7 +142,7 @@ public class ScreensTest {
             assertEquals(3, vrchat.chatbox(3, 2000).size());
             assertEquals("晚点见～", vrchat.chatbox().get(2));
             View failed = row(activity, 3);
-            assertEquals("翻译服务暂时出错", ((TextView) failed.findViewById(R.id.state)).getText().toString());
+            assertEquals("服务暂时出错", ((TextView) failed.findViewById(R.id.state)).getText().toString());
             picture(activity, "conversation");
 
             failed.findViewById(R.id.original).performClick();
@@ -158,7 +161,7 @@ public class ScreensTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-night-xhdpi", fontScale = 1.5f)
+    @Config(qualifiers = "zh-rCN-w360dp-h640dp-night-xhdpi", fontScale = 1.5f)
     public void darkAndLargeText() throws Exception {
         try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup()) {
             conversation(controller.get());
@@ -239,7 +242,7 @@ public class ScreensTest {
             pick(activity, R.id.speech, Speech.Kind.CUSTOM.ordinal());
             assertEquals("模型\n没选，自己电脑上的服务可以不选", model.getText().toString());
             model.performClick();
-            assertEquals("还没填接口地址，请先在上面填", message());
+            assertEquals("接口地址还没填好", message());
             EditText base = activity.findViewById(R.id.speech_base);
             // The way to the models has to be completed like the way to the recognition
             base.setText(chat.base().replace("http://", "").replace("/v1", ""));
@@ -260,7 +263,10 @@ public class ScreensTest {
     @Test
     public void anotherLanguageJoinsTheRow() throws Exception {
         try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup()) {
-            chip(controller.get(), "更多…").performClick();
+            ViewGroup row = controller.get().findViewById(R.id.languages);
+            TextView more = (TextView) row.getChildAt(row.getChildCount() - 1);
+            assertEquals("更多…", more.getText().toString());
+            more.performClick();
             AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
             assertNotNull(dialog);
             assertEquals(35, dialog.getListView().getCount());
@@ -268,7 +274,7 @@ public class ScreensTest {
             dialog.getListView().performItemClick(null, french, french);
             EngineTest.await(() -> true);
             assertEquals("fr", engine.store.target());
-            assertTrue(chip(controller.get(), "法语").isSelected());
+            assertTrue(chip(controller.get(), "fr").isSelected());
         }
     }
 
@@ -381,7 +387,7 @@ public class ScreensTest {
             assertEquals("deepseek-flash", store.model(Service.Kind.DEEPSEEK));
 
             pick(activity, R.id.model, 2);
-            assertEquals("还没填密钥，请先在上面填", message());
+            assertEquals("密钥还没填好", message());
 
             // Typed in version 1.1
             store.set("QWEN.model", " qwen3.6-plus ");
@@ -546,7 +552,7 @@ public class ScreensTest {
         shadowOf(dialog.getContext().getMainLooper()).idle();
     }
 
-    private static void pick(Activity activity, int row, int index) {
+    static void pick(Activity activity, int row, int index) {
         activity.findViewById(row).performClick();
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
         dialog.getListView().performItemClick(null, index, index);

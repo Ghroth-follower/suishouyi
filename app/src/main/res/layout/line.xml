@@ -43,12 +43,12 @@
             android:id="@+id/retry"
             style="@style/Action"
             android:layout_marginTop="6dp"
-            android:text="重试" />
+            android:text="@string/retry" />
 
         <Button
             android:id="@+id/original"
             style="@style/Action"
             android:layout_marginTop="6dp"
-            android:text="发原文" />
+            android:text="@string/send_original" />
     </LinearLayout>
 </LinearLayout>

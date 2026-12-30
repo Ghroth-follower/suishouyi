@@ -16,7 +16,7 @@
         android:layout_marginTop="12dp"
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="8dp"
-        android:hint="搜索，例如 flash"
+        android:hint="@string/models_search"
         android:imeOptions="actionDone"
         android:inputType="textVisiblePassword|textNoSuggestions"
         android:maxLines="1" />
@@ -35,5 +35,5 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:paddingHorizontal="24dp"
-        android:text="没有找到，换个词试试" />
+        android:text="@string/models_none" />
 </LinearLayout>

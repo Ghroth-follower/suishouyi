@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language">zh-TW</string>
+    <string name="app_name">隨手譯</string>
+    <string name="settings">設定</string>
+    <string name="back">返回</string>
+    <string name="cancel">取消</string>
+    <string name="ok">確定</string>
+    <string name="more">更多…</string>
+
+    <!-- Typing and lines -->
+    <string name="empty">在下面打字，或點麥克風說話，再按傳送，譯文就會出現在 VRChat 裡你的聊天框上。\n\n不填金鑰也能用免費翻譯。想用自己的 LLM API，請點右上角的設定。</string>
+    <string name="type_here">打字，按傳送</string>
+    <string name="send">傳送</string>
+    <string name="original">原文</string>
+    <string name="translate_into">翻譯成</string>
+    <string name="translating_into">正在翻譯成%1$s…</string>
+    <string name="sending">傳送中…</string>
+    <string name="sent">已傳送</string>
+    <string name="unfinished">上次沒有傳完</string>
+    <string name="retry">重試</string>
+    <string name="send_original">傳送原文</string>
+    <string name="send_again">再傳一次</string>
+    <string name="copy">複製</string>
+    <string name="copy_translation">複製譯文</string>
+    <string name="edit_and_send">修改後再傳</string>
+
+    <!-- Where lines go -->
+    <string name="pc_seen">VRChat 在 %1$s</string>
+    <string name="pc_several">找到 %1$d 台電腦，點這裡選一台</string>
+    <string name="pc_other">VRChat 在另一台電腦 %1$s，點這裡切換</string>
+    <string name="pc_searching">正在找電腦上的 VRChat…</string>
+    <string name="pc_missed">沒找到電腦，點這裡看怎麼辦</string>
+    <string name="pc_blind">傳送到 %1$s</string>
+    <string name="pc_blind_missed">傳送到 %1$s，但沒找到 VRChat</string>
+    <string name="pc_which">要傳到哪台電腦？</string>
+    <string name="unsent_offline">無法傳送到電腦，請檢查手機的 Wi-Fi</string>
+    <string name="unsent_no_pc">還沒找到電腦</string>
+    <string name="unsent_several">找到不只一台電腦，請先點上面選一台</string>
+
+    <!-- Speaking -->
+    <string name="speak">語音輸入</string>
+    <string name="stop_listening">說完了</string>
+    <string name="stop_recognizing">取消辨識</string>
+    <string name="listening">正在聽…點傳送會直接送出，點方塊可以先看文字</string>
+    <string name="recognizing">正在辨識…</string>
+    <string name="recognizing_to_send">正在辨識，完成後就送出…</string>
+    <string name="not_understood">沒聽清楚，請再說一次</string>
+    <string name="microphone_forbidden">沒有麥克風權限，點這裡去開啟</string>
+    <string name="microphone_broken">無法開啟麥克風，可能正被其他 App 使用</string>
+    <string name="microphone_silent">沒聽到聲音，麥克風可能被關掉，或正被其他 App 使用</string>
+    <string name="phone_ear_missing">這支手機不讓其他 App 使用內建的語音辨識，點這裡換一個</string>
+    <string name="phone_ear_failed">手機內建的語音辨識無法使用（%1$s），點這裡換一個</string>
+    <string name="ear_silent">沒有回應</string>
+    <string name="ear_offline">無法連上網路</string>
+    <string name="ear_language">不支援%1$s</string>
+    <string name="ear_forbidden">沒有權限</string>
+    <string name="ear_error">錯誤 %1$d</string>
+
+    <!-- What went wrong -->
+    <string name="see_settings">%1$s，請到設定裡檢查</string>
+    <string name="voice_problem">語音辨識：%1$s</string>
+    <string name="voice_retry">語音辨識：%1$s，點這裡重試</string>
+    <string name="voice_settings">語音辨識：%1$s，點這裡開啟設定</string>
+    <string name="with_status">%1$s（%2$d）</string>
+    <string name="fail_key">金鑰不正確</string>
+    <string name="fail_denied">這個金鑰沒有權限</string>
+    <string name="fail_balance">餘額不足，請儲值或換一個服務</string>
+    <string name="fail_limit">請求太頻繁或額度用完了，請稍後再試</string>
+    <string name="fail_missing">找不到這個模型或 API 網址</string>
+    <string name="fail_refused">服務沒有接受這次請求</string>
+    <string name="fail_long">內容太長，請分幾句傳</string>
+    <string name="fail_server">服務暫時出錯</string>
+    <string name="fail_timeout">服務沒有及時回應</string>
+    <string name="fail_network">連不上服務，請檢查手機的網路</string>
+    <string name="fail_answer">服務的回應無法使用</string>
+    <string name="fail_broken">發生錯誤：%1$s</string>
+    <string name="setup_no_key">還沒填金鑰</string>
+    <string name="setup_key">金鑰裡有空格或中文等不能用的字元</string>
+    <string name="setup_no_base">還沒填 API 網址</string>
+    <string name="setup_base">API 網址不正確</string>
+    <string name="setup_open">這個 API 網址沒有加密，會洩漏金鑰，要用 https 開頭的</string>
+    <string name="setup_no_model">還沒選模型</string>
+    <string name="setup_extra">附加參數不正確</string>
+
+    <!-- Settings: translation -->
+    <string name="translation">翻譯服務</string>
+    <string name="service">目前的服務</string>
+    <string-array name="services">
+        <item>免費（嗶哩嗶哩 Index，不用金鑰）</item>
+        <item>DeepSeek</item>
+        <item>通義千問 Qwen（阿里雲）</item>
+        <item>OpenAI</item>
+        <item>OpenRouter</item>
+        <item>其他（相容 OpenAI 的 API）</item>
+    </string-array>
+    <string-array name="service_notes">
+        <item>PuriPuly 內建的免費選擇。這是公開服務，可能會限制用量或停用。</item>
+        <item>金鑰在 platform.deepseek.com 建立，依用量付費。</item>
+        <item>金鑰在 Alibaba Cloud Model Studio 建立，依用量付費。</item>
+        <item>金鑰在 platform.openai.com 建立，依用量付費。</item>
+        <item>金鑰在 openrouter.ai 建立，依用量付費。</item>
+        <item>Google Gemini、Groq、Mistral 等服務，或自己電腦上的 Ollama 都可以。</item>
+    </string-array>
+    <string name="base">API 網址，例如 https://generativelanguage.googleapis.com/v1beta/openai</string>
+    <string name="key">API 金鑰</string>
+    <string name="key_optional">API 金鑰，自己電腦上的服務可不填</string>
+    <string name="show">顯示</string>
+    <string name="hide">隱藏</string>
+    <string name="region">帳號地區</string>
+    <string-array name="regions">
+        <item>中國大陸（北京）</item>
+        <item>國際（新加坡）</item>
+    </string-array>
+    <string name="extra">附加參數，可不填。例如關閉思考：{\"reasoning_effort\": \"none\"}</string>
+    <string name="test">測試翻譯</string>
+    <string name="testing">正在翻譯…</string>
+    <string name="test_line">你好，今天過得怎麼樣？</string>
+    <string name="test_good">成功，用了 %1$.1f 秒：%2$s</string>
+
+    <!-- Settings: models -->
+    <string name="model">模型</string>
+    <string name="model_none">還沒選，點這裡選</string>
+    <string name="speech_model_none">還沒選，自己電腦上的服務可以不選</string>
+    <string name="model_usual">%1$s（推薦）</string>
+    <string name="model_dearer">%1$s（較貴）</string>
+    <string name="model_dearest">%1$s（最貴）</string>
+    <string name="model_by_name">自己填名稱</string>
+    <string name="model_name">模型名稱</string>
+    <string name="model_name_hint">照服務商文件裡的名稱填</string>
+    <string name="models_loading">正在讀取模型清單…</string>
+    <string name="models_search">搜尋，例如 flash</string>
+    <string name="models_none">沒有找到，換個詞試試</string>
+    <string name="models_unread">無法讀取模型清單</string>
+    <string name="models_missing">這個網址沒有模型清單。請檢查 API 網址，或自己填模型名稱。</string>
+    <string name="models_unusable">這個服務沒有提供模型清單，可以自己填模型名稱。</string>
+
+    <!-- Settings: speech -->
+    <string name="speech">語音辨識</string>
+    <string-array name="ears">
+        <item>手機內建（不用金鑰）</item>
+        <item>DeepSeek</item>
+        <item>通義千問 Qwen（阿里雲）</item>
+        <item>OpenAI</item>
+        <item>OpenRouter</item>
+        <item>SiliconFlow（SenseVoice，免費）</item>
+        <item>其他（相容 OpenAI 的 API）</item>
+    </string-array>
+    <string-array name="ear_notes">
+        <item>有些手機不讓其他 App 使用內建的辨識。不能用的話，請在上面換一個。</item>
+        <item>能聽中文、粵語、英文、日文、韓文等 21 種語言。金鑰在 platform.deepseek.com 建立，依用量付費。</item>
+        <item>Qwen-Audio 3.1 ASR。金鑰在 Alibaba Cloud Model Studio 建立，依用量付費。</item>
+        <item>GPT Transcribe。金鑰在 platform.openai.com 建立，依用量付費。</item>
+        <item>Qwen-Audio 3.1 ASR。金鑰在 openrouter.ai 建立，依用量付費。</item>
+        <item>能聽中文、粵語、英文、日文和韓文，目前免費。金鑰在 cloud.siliconflow.cn（中國大陸的網站）建立。</item>
+        <item>有 /audio/transcriptions 的服務都可以，包括自己電腦上的。</item>
+    </string-array>
+    <string name="ear_missing_note">這支手機不讓其他 App 使用內建的語音辨識，請在上面換一個。</string>
+    <string name="ear_shared_note">和翻譯用同一個 API 金鑰，依用量付費。</string>
+    <string name="speech_base">API 網址，例如 https://api.groq.com/openai/v1</string>
+
+    <!-- Settings: language and memory. "Language" is for people who cannot read the rest -->
+    <string name="language_and_memory">語言和記憶</string>
+    <string name="source">我打字和說話用的語言</string>
+    <string name="auto">自動偵測</string>
+    <string name="app_language">介面語言（Language）</string>
+    <string name="as_phone">跟隨手機</string>
+    <string name="memory_lines">記住最近幾句</string>
+    <string name="memory_time">記多久</string>
+    <string name="memory_none">不記</string>
+    <plurals name="last_lines">
+        <item quantity="other">%1$d 句</item>
+    </plurals>
+    <plurals name="last_minutes">
+        <item quantity="other">%1$d 分鐘內</item>
+    </plurals>
+    <plurals name="last_hours">
+        <item quantity="other">%1$d 小時內</item>
+    </plurals>
+    <string name="forget">清除聊天記錄和記憶</string>
+    <string name="forget_question">要清除聊天記錄和翻譯記憶嗎？</string>
+    <string name="forget_yes">清除</string>
+
+    <!-- Settings: PC -->
+    <string name="pc">電腦</string>
+    <string name="connection">連線</string>
+    <string name="search_again">沒找到，點這裡再找一次</string>
+    <string name="pc_address">電腦的 IP 位址，留空就自動尋找</string>
+    <string name="pc_port">連接埠，沒改過就留空</string>
+    <string name="chatbox_test">傳送測試訊息</string>
+    <string name="chatbox_line">隨手譯：看得到這句，就表示連上了</string>
+    <string name="chatbox_sent">已傳送到 %1$s，請看 VRChat 裡自己頭上的聊天框</string>
+    <string name="pc_help">VRChat 裡看不到測試訊息時，請依序檢查：\n1. 在 VRChat 裡打開動作選單（圓形的選單）→ Options → OSC，確認是 Enabled。\n2. 手機和電腦連的是同一台路由器，不是訪客網路。\n3. 在電腦上打開「允許應用程式通過防火牆」，幫 VRChat 勾選「私人」。\n4. 還是找不到，就在電腦的命令提示字元輸入 ipconfig，把「IPv4 位址」填到上面。</string>
+    <string name="with_original">譯文前面加上原文</string>
+
+    <!-- Settings: about -->
+    <string name="about">關於</string>
+    <string name="about_text">隨手譯 %1$s，授權條款 AGPL-3.0-or-later\nhttps://github.com/Ghroth-follower/suishouyi\n\n翻譯提示詞和規則來自 PuriPuly，授權條款相同\nhttps://github.com/kapitalismho/PuriPuly-heart</string>
+</resources>

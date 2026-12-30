@@ -86,12 +86,12 @@ final class Voice {
         forget();
         Round started = new Round();
         if (store.speechKind() == Speech.Kind.PHONE) {
-            started.ear = new PhoneEar(context, store.source(), started);
+            started.ear = new PhoneEar(context, store.texts(), store.source(), started);
         } else {
             try {
-                started.ear = new ServiceEar(store.speech(), store.source(), started);
+                started.ear = new ServiceEar(store.texts(), store.speech(), store.source(), started);
             } catch (Failure notReady) {
-                fail(ServiceEar.explain(notReady), Remedy.SETTINGS);
+                fail(ServiceEar.explain(notReady, store.texts()), Remedy.SETTINGS);
                 return;
             }
         }
@@ -142,7 +142,7 @@ final class Voice {
     }
 
     void refused() {
-        fail("没有麦克风权限，点这里去打开", Remedy.PERMISSION);
+        fail(store.texts().getString(R.string.microphone_forbidden), Remedy.PERMISSION);
     }
 
     /** Drops what went wrong, and the recording that was kept for another try. */
@@ -213,7 +213,7 @@ final class Voice {
             if (round != this) return;
             end();
             if (text.isEmpty()) {
-                fail("没听清，再说一次", Remedy.NONE);
+                fail(store.texts().getString(R.string.not_understood), Remedy.NONE);
                 return;
             }
             if (around == null) {

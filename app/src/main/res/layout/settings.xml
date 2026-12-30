@@ -15,13 +15,13 @@
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="返回"
+            android:contentDescription="@string/back"
             android:src="@drawable/ic_back" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="设置"
+            android:text="@string/settings"
             android:textColor="@color/ink"
             android:textSize="19sp"
             android:textStyle="bold" />
@@ -46,7 +46,7 @@
             <TextView
                 style="@style/Heading"
                 android:layout_marginTop="8dp"
-                android:text="翻译服务" />
+                android:text="@string/translation" />
 
             <TextView
                 android:id="@+id/service"
@@ -66,7 +66,7 @@
                 <TextView
                     style="@style/Label"
                     android:labelFor="@+id/base"
-                    android:text="接口地址，例如 https://api.siliconflow.cn/v1" />
+                    android:text="@string/base" />
 
                 <EditText
                     android:id="@id/base"
@@ -82,9 +82,10 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp">
 
                     <TextView
                         android:id="@+id/key_label"
@@ -93,7 +94,7 @@
                         android:layout_marginTop="0dp"
                         android:layout_weight="1"
                         android:labelFor="@+id/key"
-                        android:text="密钥" />
+                        android:text="@string/key" />
 
                     <TextView
                         android:id="@+id/key_show"
@@ -125,7 +126,7 @@
                 <TextView
                     style="@style/Label"
                     android:labelFor="@+id/extra"
-                    android:text="附加参数，可不填。例如关闭思考：{&quot;enable_thinking&quot;: false}" />
+                    android:text="@string/extra" />
 
                 <EditText
                     android:id="@id/extra"
@@ -136,7 +137,7 @@
             <Button
                 android:id="@+id/test"
                 style="@style/Action"
-                android:text="测试翻译" />
+                android:text="@string/test" />
 
             <TextView
                 android:id="@+id/test_result"
@@ -148,7 +149,7 @@
             <TextView
                 android:id="@+id/speech_heading"
                 style="@style/Heading"
-                android:text="语音识别" />
+                android:text="@string/speech" />
 
             <TextView
                 android:id="@+id/speech"
@@ -168,7 +169,7 @@
                 <TextView
                     style="@style/Label"
                     android:labelFor="@+id/speech_base"
-                    android:text="接口地址，例如 https://api.groq.com/openai/v1" />
+                    android:text="@string/speech_base" />
 
                 <EditText
                     android:id="@id/speech_base"
@@ -184,9 +185,10 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp">
 
                     <TextView
                         android:id="@+id/speech_key_label"
@@ -195,7 +197,7 @@
                         android:layout_marginTop="0dp"
                         android:layout_weight="1"
                         android:labelFor="@+id/speech_key"
-                        android:text="密钥" />
+                        android:text="@string/key" />
 
                     <TextView
                         android:id="@+id/speech_key_show"
@@ -220,10 +222,14 @@
 
             <TextView
                 style="@style/Heading"
-                android:text="语言和记忆" />
+                android:text="@string/language_and_memory" />
 
             <TextView
                 android:id="@+id/source"
+                style="@style/Choice" />
+
+            <TextView
+                android:id="@+id/app_language"
                 style="@style/Choice" />
 
             <TextView
@@ -237,12 +243,12 @@
             <TextView
                 android:id="@+id/forget"
                 style="@style/Row"
-                android:text="清空聊天记录和记忆" />
+                android:text="@string/forget" />
 
             <TextView
                 android:id="@+id/pc_heading"
                 style="@style/Heading"
-                android:text="电脑" />
+                android:text="@string/pc" />
 
             <TextView
                 android:id="@+id/pc"
@@ -251,7 +257,7 @@
             <TextView
                 style="@style/Label"
                 android:labelFor="@+id/address"
-                android:text="电脑 IP，留空就自动查找" />
+                android:text="@string/pc_address" />
 
             <EditText
                 android:id="@id/address"
@@ -261,19 +267,18 @@
             <TextView
                 style="@style/Label"
                 android:labelFor="@+id/port"
-                android:text="端口，没改过就留空" />
+                android:text="@string/pc_port" />
 
             <EditText
                 android:id="@id/port"
                 style="@style/Field"
-                android:hint="9000"
                 android:inputType="number"
                 android:maxLength="5" />
 
             <Button
                 android:id="@+id/test_chatbox"
                 style="@style/Action"
-                android:text="发送测试消息" />
+                android:text="@string/chatbox_test" />
 
             <TextView
                 android:id="@+id/chatbox_result"
@@ -291,11 +296,11 @@
                 android:id="@+id/original"
                 style="@style/Row"
                 android:layout_marginTop="12dp"
-                android:text="译文前面带上原文" />
+                android:text="@string/with_original" />
 
             <TextView
                 style="@style/Heading"
-                android:text="关于" />
+                android:text="@string/about" />
 
             <TextView
                 android:id="@+id/about"

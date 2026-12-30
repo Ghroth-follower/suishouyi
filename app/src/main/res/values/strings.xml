@@ -1,7 +1,203 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">随手译</string>
-    <string name="empty">在下面打字，或者点话筒说话，按发送，译文就会出现在 VRChat 里你的聊天框上。\n\n不填密钥也能用免费翻译。想用自己的 LLM API，点右上角设置。</string>
-    <string name="pc_help">VRChat 里看不到测试消息时，按顺序检查：\n1. 游戏里打开圆盘菜单 → Options → OSC，确认是 Enabled。\n2. 手机和电脑连的是同一个路由器，不是访客网络。\n3. 电脑上打开“允许应用通过 Windows 防火墙”，给 VRChat 勾上“专用”。\n4. 还是找不到，就在电脑的命令提示符里输入 ipconfig，把“IPv4 地址”填到上面。</string>
-    <string name="about">随手译 %1$s\n翻译提示词和规则来自 PuriPuly，许可证 AGPL-3.0-or-later。\nhttps://github.com/kapitalismho/PuriPuly-heart</string>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <!-- One of Languages.APP, the one this file is written in -->
+    <string name="language">en</string>
+    <string name="app_name">Suishouyi</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="more">More…</string>
+
+    <!-- Typing and lines -->
+    <string name="empty">Type below, or tap the microphone and speak. Then tap send, and the translation shows up in your chatbox in VRChat.\n\nIt’s free, even without an API key. To use your own LLM API, open the settings at the top right.</string>
+    <string name="type_here">Type, then tap send</string>
+    <string name="send">Send</string>
+    <string name="original">Original</string>
+    <string name="translate_into">Translate into</string>
+    <string name="translating_into">Translating into %1$s…</string>
+    <string name="sending">Sending…</string>
+    <string name="sent">Sent</string>
+    <string name="unfinished">Wasn’t finished last time</string>
+    <string name="retry">Try again</string>
+    <string name="send_original">Send original</string>
+    <string name="send_again">Send again</string>
+    <string name="copy">Copy</string>
+    <string name="copy_translation">Copy translation</string>
+    <string name="edit_and_send">Edit and send</string>
+
+    <!-- Where lines go -->
+    <string name="pc_seen">VRChat at %1$s</string>
+    <string name="pc_several">More than one PC found (%1$d). Tap to choose</string>
+    <string name="pc_other">VRChat is on another PC, %1$s. Tap to switch</string>
+    <string name="pc_searching">Looking for VRChat on your PC…</string>
+    <string name="pc_missed">PC not found. Tap for help</string>
+    <string name="pc_blind">Sending to %1$s</string>
+    <string name="pc_blind_missed">Sending to %1$s, but VRChat wasn’t found</string>
+    <string name="pc_which">Which PC should it go to?</string>
+    <string name="unsent_offline">Can’t reach the PC. Check the phone’s Wi-Fi</string>
+    <string name="unsent_no_pc">The PC hasn’t been found yet</string>
+    <string name="unsent_several">There is more than one PC. Tap above to choose one</string>
+
+    <!-- Speaking. The words in brackets of phone_ear_failed come from the ear_ texts -->
+    <string name="speak">Voice input</string>
+    <string name="stop_listening">Stop recording</string>
+    <string name="stop_recognizing">Cancel recognition</string>
+    <string name="listening">Listening… Tap send to send it right away, or the square to see the text first</string>
+    <string name="recognizing">Recognizing…</string>
+    <string name="recognizing_to_send">Recognizing, then sending…</string>
+    <string name="not_understood">Didn’t catch that. Say it again</string>
+    <string name="microphone_forbidden">No access to the microphone. Tap to allow it</string>
+    <string name="microphone_broken">Can’t open the microphone. Another app may be using it</string>
+    <string name="microphone_silent">No sound. The microphone may be off or in use by another app</string>
+    <string name="phone_ear_missing">This phone doesn’t let apps use its speech recognition. Tap to choose another service</string>
+    <string name="phone_ear_failed">The phone’s speech recognition doesn’t work (%1$s). Tap to choose another service</string>
+    <string name="ear_silent">no response</string>
+    <string name="ear_offline">no connection</string>
+    <string name="ear_language">%1$s isn’t supported</string>
+    <string name="ear_forbidden">no permission</string>
+    <string name="ear_error">error %1$d</string>
+
+    <!-- What went wrong. No full stop at the end, because the next four go around these -->
+    <string name="see_settings">%1$s. Check the settings</string>
+    <string name="voice_problem">Speech recognition: %1$s</string>
+    <string name="voice_retry">Speech recognition: %1$s. Tap to try again</string>
+    <string name="voice_settings">Speech recognition: %1$s. Tap to open the settings</string>
+    <string name="with_status">%1$s (%2$d)</string>
+    <string name="fail_key">The API key is wrong</string>
+    <string name="fail_denied">This API key isn’t allowed to do that</string>
+    <string name="fail_balance">Out of credit. Top up or choose another service</string>
+    <string name="fail_limit">Too many requests, or the quota is used up. Try again later</string>
+    <string name="fail_missing">This model or API address doesn’t exist</string>
+    <string name="fail_refused">The service rejected the request</string>
+    <string name="fail_long">Too long. Send it in several parts</string>
+    <string name="fail_server">The service has a temporary problem</string>
+    <string name="fail_timeout">The service took too long to respond</string>
+    <string name="fail_network">Can’t reach the service. Check the phone’s connection</string>
+    <string name="fail_answer">The service sent an unusable answer</string>
+    <string name="fail_broken">Something went wrong: %1$s</string>
+    <string name="setup_no_key">The API key is missing</string>
+    <string name="setup_key">The API key contains spaces or other characters that don’t belong there</string>
+    <string name="setup_no_base">The API address is missing</string>
+    <string name="setup_base">The API address isn’t valid</string>
+    <string name="setup_open">This API address isn’t encrypted and would leak the key. Use one that starts with https</string>
+    <string name="setup_no_model">No model is chosen</string>
+    <string name="setup_extra">The extra parameters aren’t valid</string>
+
+    <!-- Settings: translation -->
+    <string name="translation">Translation service</string>
+    <string name="service">Current service</string>
+    <string-array name="services">
+        <item>Free (bilibili Index, no API key)</item>
+        <item>DeepSeek</item>
+        <item>Qwen (Alibaba Cloud)</item>
+        <item>OpenAI</item>
+        <item>OpenRouter</item>
+        <item>Other (any OpenAI-compatible API)</item>
+    </string-array>
+    <string-array name="service_notes">
+        <item>The free choice that comes with PuriPuly. It’s a public service, so it may be limited or stop working.</item>
+        <item>Create a key at platform.deepseek.com. You pay for what you use.</item>
+        <item>Create a key in Alibaba Cloud Model Studio. You pay for what you use.</item>
+        <item>Create a key at platform.openai.com. You pay for what you use.</item>
+        <item>Create a key at openrouter.ai. You pay for what you use.</item>
+        <item>Google Gemini, Groq, Mistral and many others, or Ollama on your own PC.</item>
+    </string-array>
+    <string name="base">API address, for example https://generativelanguage.googleapis.com/v1beta/openai</string>
+    <string name="key">API key</string>
+    <string name="key_optional">API key, not needed for a service on your own PC</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+    <string name="region">Account region</string>
+    <string-array name="regions">
+        <item>Mainland China (Beijing)</item>
+        <item>International (Singapore)</item>
+    </string-array>
+    <string name="extra">Extra parameters, optional. For example, to turn thinking off: {\"reasoning_effort\": \"none\"}</string>
+    <string name="test">Test translation</string>
+    <string name="testing">Translating…</string>
+    <string name="test_line">Hi, how was your day?</string>
+    <string name="test_good">It works. Took %1$.1f s: %2$s</string>
+
+    <!-- Settings: models -->
+    <string name="model">Model</string>
+    <string name="model_none">None. Tap to choose</string>
+    <string name="speech_model_none">None. A service on your own PC may not need one</string>
+    <string name="model_usual">%1$s (recommended)</string>
+    <string name="model_dearer">%1$s (costs more)</string>
+    <string name="model_dearest">%1$s (costs the most)</string>
+    <string name="model_by_name">Type a name</string>
+    <string name="model_name">Model name</string>
+    <string name="model_name_hint">As written in the service’s docs</string>
+    <string name="models_loading">Loading the list of models…</string>
+    <string name="models_search">Search, for example flash</string>
+    <string name="models_none">Nothing found. Try another word</string>
+    <string name="models_unread">Can’t load the list of models</string>
+    <string name="models_missing">This address has no list of models. Check the API address, or type the name of the model yourself.</string>
+    <string name="models_unusable">This service gave no list of models. You can type the name of the model yourself.</string>
+
+    <!-- Settings: speech -->
+    <string name="speech">Speech recognition</string>
+    <string-array name="ears">
+        <item>Built into the phone (no API key)</item>
+        <item>DeepSeek</item>
+        <item>Qwen (Alibaba Cloud)</item>
+        <item>OpenAI</item>
+        <item>OpenRouter</item>
+        <item>SiliconFlow (SenseVoice, free)</item>
+        <item>Other (any OpenAI-compatible API)</item>
+    </string-array>
+    <string-array name="ear_notes">
+        <item>Some phones don’t let apps use it. If it doesn’t work, choose another service above.</item>
+        <item>Understands 21 languages, including English, Chinese, Japanese and Korean. Create a key at platform.deepseek.com. You pay for what you use.</item>
+        <item>Qwen-Audio 3.1 ASR. Create a key in Alibaba Cloud Model Studio. You pay for what you use.</item>
+        <item>GPT Transcribe. Create a key at platform.openai.com. You pay for what you use.</item>
+        <item>Qwen-Audio 3.1 ASR. Create a key at openrouter.ai. You pay for what you use.</item>
+        <item>Understands English, Chinese, Cantonese, Japanese and Korean. Free for now. Create a key at cloud.siliconflow.cn, their site for mainland China.</item>
+        <item>Any service with /audio/transcriptions, including one on your own PC.</item>
+    </string-array>
+    <string name="ear_missing_note">This phone doesn’t let apps use its speech recognition. Choose another service above.</string>
+    <string name="ear_shared_note">Uses the same API key as the translation. You pay for what you use.</string>
+    <string name="speech_base">API address, for example https://api.groq.com/openai/v1</string>
+
+    <!-- Settings: language and memory -->
+    <string name="language_and_memory">Language and memory</string>
+    <string name="source">The language I type and speak</string>
+    <string name="auto">Detect automatically</string>
+    <string name="app_language">App language</string>
+    <string name="as_phone">Same as the phone</string>
+    <string name="memory_lines">Lines to remember</string>
+    <string name="memory_time">How long to remember them</string>
+    <string name="memory_none">None</string>
+    <plurals name="last_lines">
+        <item quantity="one">The last line</item>
+        <item quantity="other">The last %1$d lines</item>
+    </plurals>
+    <plurals name="last_minutes">
+        <item quantity="one">The last minute</item>
+        <item quantity="other">The last %1$d minutes</item>
+    </plurals>
+    <plurals name="last_hours">
+        <item quantity="one">The last hour</item>
+        <item quantity="other">The last %1$d hours</item>
+    </plurals>
+    <string name="forget">Clear the chat history and memory</string>
+    <string name="forget_question">Clear the chat history and the translation memory?</string>
+    <string name="forget_yes">Clear</string>
+
+    <!-- Settings: PC -->
+    <string name="pc">PC</string>
+    <string name="connection">Connection</string>
+    <string name="search_again">Not found. Tap to look again</string>
+    <string name="pc_address">IP address of the PC. Leave empty to find it automatically</string>
+    <string name="pc_port">Port. Leave empty unless you changed it</string>
+    <string name="chatbox_test">Send a test message</string>
+    <string name="chatbox_line">Suishouyi: if you can read this, it’s connected</string>
+    <string name="chatbox_sent">Sent to %1$s. Look at the chatbox above your own head in VRChat</string>
+    <string name="pc_help">If the test message doesn’t show up in VRChat, check these in order:\n1. In VRChat, open the Action Menu (the round one) → Options → OSC, and make sure it’s Enabled.\n2. The phone and the PC use the same router, not a guest network.\n3. On the PC, open “Allow an app through firewall” and tick “Private” for VRChat.\n4. If the PC still isn’t found, type ipconfig in its Command Prompt and enter the “IPv4 Address” above.</string>
+    <string name="with_original">Put the original before the translation</string>
+
+    <!-- Settings: about -->
+    <string name="about">About</string>
+    <string name="about_text">Suishouyi %1$s, licensed under AGPL-3.0-or-later\nhttps://github.com/Ghroth-follower/suishouyi\n\nThe translation prompts and rules come from PuriPuly, under the same license\nhttps://github.com/kapitalismho/PuriPuly-heart</string>
 </resources>

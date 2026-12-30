@@ -31,7 +31,7 @@
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="设置"
+            android:contentDescription="@string/settings"
             android:src="@drawable/ic_settings" />
     </LinearLayout>
 
@@ -108,7 +108,7 @@
             android:layout_width="0dp"
             android:layout_marginTop="0dp"
             android:layout_weight="1"
-            android:hint="打字，按发送"
+            android:hint="@string/type_here"
             android:imeOptions="actionSend|flagNoExtractUi|flagNoFullscreen"
             android:inputType="text|textCapSentences"
             android:maxLength="1000"
@@ -120,7 +120,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/action"
-            android:contentDescription="语音输入"
+            android:contentDescription="@string/speak"
             android:src="@drawable/ic_mic" />
 
         <ImageButton
@@ -129,7 +129,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/send_button"
-            android:contentDescription="发送"
+            android:contentDescription="@string/send"
             android:src="@drawable/ic_send" />
     </LinearLayout>
 </LinearLayout>

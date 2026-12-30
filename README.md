@@ -1,84 +1,96 @@
-# 随手译
+# Suishouyi (随手译)
 
-在安卓手机上打字或说话，译文直接出现在电脑 VRChat 的聊天框里。手机和电脑在同一个局域网即可，电脑上不用装任何东西。
+English | [简体中文](README.zh-CN.md)
 
-翻译用的是 [PuriPuly](https://github.com/kapitalismho/PuriPuly-heart) 的提示词、请求参数和上下文格式。
+Type or talk on your Android phone, and the translation shows up in VRChat's chatbox on your PC. The phone and the PC only need to be on the same local network. There is nothing to install on the PC.
 
-## 安装
+It uses the prompts, request settings and context format of [PuriPuly](https://github.com/kapitalismho/PuriPuly-heart), and translates into 35 languages. The app itself speaks English, Japanese (日本語), Korean (한국어), Simplified Chinese (简体中文) and Traditional Chinese (繁體中文).
 
-1. 用手机打开[这个下载链接](https://github.com/Ghroth-follower/suishouyi/releases/latest/download/suishouyi.apk)，下载后点开安装。系统会问是否允许这个来源的应用，选允许。需要安卓 8.0 或更新的版本。
-2. 在电脑上打开 VRChat，圆盘菜单 → Options → OSC，确认是 Enabled。
-3. 打开随手译。左上角显示“VRChat 在 192.168.x.x”就说明找到了，直接打字。
+## Install
 
-没找到时，点左上角那行提示，里面有检查步骤，也可以手动填电脑的 IP。
+1. On your phone, open [this download link](https://github.com/Ghroth-follower/suishouyi/releases/latest/download/suishouyi.apk), then open the downloaded file. Android asks whether to allow apps from this source. Allow it. You need Android 8.0 or newer.
+2. On the PC, open VRChat, then the Action Menu (the round one) → Options → OSC, and make sure it's Enabled.
+3. Open Suishouyi. When the top left says "VRChat at 192.168.x.x", it has found your PC, and you can start typing.
 
-## 绑定自己的 API
+If it can't find the PC, tap that line at the top left. There is a short checklist, and you can also enter the PC's IP address yourself.
 
-设置 → 当前服务，选一个，粘贴密钥，点“测试翻译”。模型直接点选，不用查名字。
+If your phone won't install the app because the developer isn't verified: in the course of 2027, Google will require all apps on phones with Google services to come from developers who have registered with it, and this app isn't registered. You can still install it. Turn on "Allow apps from unverified developers" in Settings → System → Developer options, as [Google explains here](https://support.google.com/android/answer/17588095). You have to wait 24 hours, but only once. When you are asked how long to keep it on, choose indefinitely, because updates need it too.
 
-| 服务 | 模型 |
+## Use your own API
+
+Go to Settings → Current service, choose one, paste your key and tap "Test translation". You pick the model from a list, so there are no names to look up.
+
+| Service | Models |
 | --- | --- |
-| 免费（默认，不用密钥） | 哔哩哔哩 Index-Translate |
-| DeepSeek | V4.1 Flash（默认）、V4 Pro，或从 DeepSeek 的列表里选 |
-| 通义千问（阿里云百炼） | Qwen3.8 Flash（默认）、Qwen3.7 Plus、Qwen4 Max，或从百炼的列表里选 |
+| Free (default, no key) | bilibili Index-Translate |
+| DeepSeek | V4.1 Flash (default), V4 Pro, or any other from DeepSeek's list |
+| Qwen (Alibaba Cloud) | Qwen3.8 Flash (default), Qwen3.7 Plus, Qwen4 Max, or any other from Alibaba Cloud's list |
 | OpenAI | GPT-6 Luna |
-| OpenRouter | Gemma 4、DeepSeek V4.1 Flash 或 GPT-6 Luna |
-| 其他 | 任何兼容 OpenAI 的接口，包括电脑上的 Ollama。填好地址和密钥，再从它的列表里选 |
+| OpenRouter | Gemma 4, DeepSeek V4.1 Flash or GPT-6 Luna |
+| Other | Any OpenAI-compatible API, such as Google Gemini, Groq, or Ollama on your own PC. Enter its address and key, then pick from its list |
 
-密钥只存在手机上，不进备份。打的字会发给所选的翻译服务。
+Keys are kept only on the phone and are left out of backups. What you type is sent to the translation service you chose. With the free one, that is bilibili.
 
-## 语音输入
+## Voice input
 
-点输入框右边的话筒，开始说话。第一次用时系统会问是否允许使用麦克风。说完有两种选择：
+Tap the microphone next to the text field and speak. The first time, Android asks whether the app may use the microphone. When you have finished, you have two choices:
 
-- 点发送：直接翻译发出。
-- 点方块：文字先进输入框，改好再发。
+- Tap send, and it's translated and sent right away.
+- Tap the square, and the text goes into the text field first, so you can correct it.
 
-一次最多说 60 秒。识别没成功时，点提示就能重试，不用再说一遍。
+You can speak for up to 60 seconds at a time. If the recognition fails, tap the message to try again. You don't have to repeat what you said.
 
-由谁来识别，在设置 → 语音识别里选：
+You choose who recognizes your speech in Settings → Speech recognition:
 
-| 服务 | 密钥 |
+| Service | Key |
 | --- | --- |
-| 手机自带 | 不用 |
-| DeepSeek | 和翻译共用，按用量付费 |
-| 通义千问（Qwen-Audio 3.1 ASR） | 和翻译共用，按用量付费 |
-| OpenAI（GPT Transcribe） | 和翻译共用，按用量付费 |
-| OpenRouter（Qwen-Audio 3.1 ASR） | 和翻译共用，按用量付费 |
-| 硅基流动（SenseVoice） | 单独创建，目前免费。能听中文、粤语、英语、日语和韩语 |
-| 其他 | 任何带 `/audio/transcriptions` 的接口，包括自己电脑上的 |
+| Built into the phone | None |
+| DeepSeek | Same as for the translation, pay for what you use |
+| Qwen (Qwen-Audio 3.1 ASR) | Same as for the translation, pay for what you use |
+| OpenAI (GPT Transcribe) | Same as for the translation, pay for what you use |
+| OpenRouter (Qwen-Audio 3.1 ASR) | Same as for the translation, pay for what you use |
+| SiliconFlow (SenseVoice) | A key of its own from their site for mainland China, free for now. Understands English, Chinese, Cantonese, Japanese and Korean |
+| Other | Any API with `/audio/transcriptions`, including one on your own PC |
 
-没选过时，翻译用的服务能识别语音就用它，否则用手机自带的。不少国产手机不让别的应用用自带的识别，遇到这种情况就在上面另选一个。
+Until you choose one, the app uses your translation service if that can recognize speech, and otherwise the phone's own recognition. Some phones don't let apps use theirs. If yours doesn't, choose another one from the table.
 
-录音只发给所选的识别服务，不存在手机上。
+Recordings are sent only to the recognition service you chose and are not stored on the phone.
 
-## 上下文记忆
+## Languages
 
-翻译每一句时会带上之前的几句，默认是 10 分钟内的最近 8 句，可以在设置里改。App 关掉再开，记忆还在。点“清空聊天记录和记忆”可以全部忘掉。
+- **The app** follows the phone's language, and is in English on phones in any other language. To choose yourself, go to Settings → Language and memory → App language.
+- **What you type and speak** is set to the phone's language at first. You can change it in the same place, or choose "Detect automatically".
+- **What it translates into** is chosen with the buttons above the text field. "More…" has all 35 languages.
 
-## 和 PuriPuly 不一样的地方
+## Memory
 
-- 只知道你自己打的字和说的话，听不到别人说的话。
-- 记忆默认更长。PuriPuly 是 60 秒内的 4 句，打字比说话慢，所以放宽了。
-- 翻译失败时不会自动发原文，而是让你选“重试”或“发原文”。
-- 免费服务的大模型没回应时，等 4 秒才换小模型，PuriPuly 是 2 秒。
-- 用 OpenRouter 时，输出上限随句子长度放宽，长句不会被截断。PuriPuly 固定为 100 个 token。
+With each line, the app also sends the lines you wrote before it, so that the translation fits the conversation. By default, these are the last 8 lines from the last 10 minutes. You can change both in the settings. The app still remembers them after you close it. "Clear the chat history and memory" makes it forget everything.
 
-## 自己构建
+## Differences from PuriPuly
 
-需要 JDK 21 和 Android SDK 36，SDK 的位置写在 `local.properties` 里（`sdk.dir=...`）。
+- It only knows what you type and say yourself. It can't hear anybody else.
+- It remembers more by default. PuriPuly remembers 4 lines from the last 60 seconds, but typing is slower than speaking.
+- When a translation fails, it doesn't send the original by itself. You choose between "Try again" and "Send original".
+- When the large model of the free service doesn't answer, it waits 4 seconds before it asks the small one. PuriPuly waits 2.
+- With OpenRouter, the limit for the answer grows with the length of the line, so long lines aren't cut off. PuriPuly always allows 100 tokens.
+
+## Build it yourself
+
+You need JDK 21 and Android SDK 36. Write the location of the SDK into `local.properties` (`sdk.dir=...`).
 
 ```
 ./gradlew :app:assembleRelease
 ./gradlew :app:testDebugUnitTest :app:lintDebug
 ```
 
-没有签名文件时，`assembleRelease` 编译出的包装不上，改用 `./gradlew :app:assembleDebug`。
+Without the signing files, the app built by `assembleRelease` can't be installed. Use `./gradlew :app:assembleDebug` instead.
 
-发布用的签名文件 `suishouyi.jks` 和 `signing.properties` 不在仓库里，要另外备份。丢了它们，以后的新版本就不能覆盖安装。
+The signing files for releases, `suishouyi.jks` and `signing.properties`, are not in this repository and need a backup of their own. Without them, later versions can't be installed over earlier ones.
 
-PuriPuly 更新提示词后，用 `tools/reference.py` 重新生成对照数据，再跑一遍测试。
+When PuriPuly changes its prompts, create the reference data again with `tools/reference.py`, then run the tests.
 
-## 许可证
+The texts of the app are in `app/src/main/res/values*/strings.xml`, one file for each language. If something sounds wrong in yours, please open an issue.
 
-[AGPL-3.0-or-later](LICENSE)。`app/src/main/resources/puripuly` 里的提示词来自 PuriPuly（提交 f4adab3），同样是 AGPL-3.0-or-later。把 APK 发给别人时，也要提供这份源代码。
+## License
+
+[AGPL-3.0-or-later](LICENSE). The prompts in `app/src/main/resources/puripuly` come from PuriPuly (commit f4adab3) and are under AGPL-3.0-or-later as well. If you give the APK to others, you have to offer them this source code too.

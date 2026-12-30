@@ -46,7 +46,7 @@ import java.util.List;
 /** From the tap on the microphone to the words in the field, or in VRChat. */
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w392dp-h720dp-xhdpi")
+@Config(qualifiers = "zh-rCN-w392dp-h720dp-xhdpi")
 public class VoiceTest {
     private Fakes.Vrchat vrchat;
     private Fakes.Chat service;
@@ -245,7 +245,7 @@ public class VoiceTest {
         speak();
         tap(R.id.send);
         idle();
-        assertEquals("识别服务暂时出错，点这里重试", bar());
+        assertEquals("语音识别：服务暂时出错，点这里重试", bar());
         assertEquals("typed words come back", "前面", field());
         tap(R.id.voice);
         idle();
@@ -268,7 +268,7 @@ public class VoiceTest {
         speak();
         tap(R.id.mic);
         idle();
-        assertEquals("连不上识别服务，请检查手机网络，点这里重试", bar());
+        assertEquals("语音识别：连不上服务，请检查手机网络，点这里重试", bar());
         type("算了，打字");
         assertNull("typing goes on without it", bar());
         speak();
@@ -291,7 +291,7 @@ public class VoiceTest {
         tap(R.id.mic);
         EngineTest.await(() -> !uploads.isEmpty());
         shadowOf(controller.get().getMainLooper()).idleFor(Duration.ofMillis(ServiceEar.ANSWER_MS));
-        assertEquals("识别服务没有及时回应，点这里重试", bar());
+        assertEquals("语音识别：服务没有及时回应，点这里重试", bar());
         Thread.sleep(3200);
         shadowOf(controller.get().getMainLooper()).idle();
         assertEquals("too late", "", field());
@@ -303,7 +303,7 @@ public class VoiceTest {
         speak();
         tap(R.id.mic);
         idle();
-        assertEquals("语音识别：密钥不对，点这里检查", bar());
+        assertEquals("语音识别：密钥不对，点这里打开设置", bar());
         tap(R.id.voice);
         assertNull(bar());
         Intent opened = shadowOf(controller.get()).getNextStartedActivity();
@@ -313,16 +313,16 @@ public class VoiceTest {
         speak();
         tap(R.id.mic);
         idle();
-        assertEquals("识别服务没有接受这次请求，点这里打开设置\nThe audio is too short.", bar());
+        assertEquals("语音识别：服务没有接受这次请求，点这里打开设置\nThe audio is too short.", bar());
         ScreensTest.picture(controller.get(), "problem");
     }
 
     @Test
     public void incompleteSettingsAreToldBeforeAnybodySpeaks() {
         Store store = engine.store;
-        String[][] all = {{"SPEECH.base", "nowhere to go", "语音识别：接口地址不对，点这里检查"},
-                {"SPEECH.base", "http://api.example.com", "语音识别：这个接口地址没有加密，会泄露密钥。请改用 https 开头的地址，点这里打开设置"},
-                {"speech", "SILICONFLOW", "语音识别：还没填密钥，点这里填"}};
+        String[][] all = {{"SPEECH.base", "nowhere to go", "语音识别：接口地址不对，点这里打开设置"},
+                {"SPEECH.base", "http://api.example.com", "语音识别：这个接口地址没有加密，会泄露密钥，要用 https 开头的，点这里打开设置"},
+                {"speech", "SILICONFLOW", "语音识别：密钥还没填好，点这里打开设置"}};
         store.set("SPEECH.key", "sk-1");
         for (String[] one : all) {
             store.set(one[0], one[1]);

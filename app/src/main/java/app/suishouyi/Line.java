@@ -21,6 +21,7 @@ final class Line {
     String target;
     String translation = "";
     State state = State.WORKING;
+    /** For the user. Empty when the app was closed before the line was done. */
     String problem = "";
 
     Line(long time, String text, String source, String target) {
@@ -48,7 +49,6 @@ final class Line {
         line.problem = (String) Json.get(saved, "problem");
         if (line.state == State.WORKING) {
             line.state = line.translation.isEmpty() ? State.UNTRANSLATED : State.UNSENT;
-            line.problem = "上次没发完";
         }
         return line;
     }

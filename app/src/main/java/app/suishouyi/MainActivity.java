@@ -1,7 +1,6 @@
 package app.suishouyi;
 
 import android.Manifest;
-import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
@@ -29,8 +28,7 @@ import java.util.List;
 import java.util.function.IntBinaryOperator;
 
 /** Opens ready to type, or to speak. */
-public final class MainActivity extends Activity implements Engine.Watcher {
-    private Engine engine;
+public final class MainActivity extends Screen {
     private EditText input;
     private ImageButton mic;
     /** How speaking goes: the words so far on a bar that follows the loudness, or what went wrong. */
@@ -45,7 +43,6 @@ public final class MainActivity extends Activity implements Engine.Watcher {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        engine = Engine.of(this);
         setContentView(R.layout.main);
         Ui.fit(this);
         input = findViewById(R.id.input);
@@ -83,9 +80,7 @@ public final class MainActivity extends Activity implements Engine.Watcher {
     @Override
     protected void onStart() {
         super.onStart();
-        engine.watch(this);
         if (engine.voice.remedy == Voice.Remedy.PERMISSION && mayListen()) engine.voice.forget();
-        changed();
         list.setSelection(lines.getCount() - 1);
     }
 
@@ -101,7 +96,6 @@ public final class MainActivity extends Activity implements Engine.Watcher {
         // Nobody expects to be heard by an app that is out of sight
         if (!isChangingConfigurations()) engine.voice.finish();
         engine.composing(false);
-        engine.unwatch(this);
         super.onStop();
     }
 
@@ -168,7 +162,8 @@ public final class MainActivity extends Activity implements Engine.Watcher {
         if (words != null) insert(words);
         boolean busy = voice.busy();
         mic.setImageResource(busy ? R.drawable.ic_stop : R.drawable.ic_mic);
-        mic.setContentDescription(voice.state == Voice.State.LISTENING ? "说完了" : busy ? "取消识别" : "语音输入");
+        mic.setContentDescription(getString(voice.state == Voice.State.LISTENING ? R.string.stop_listening
+                : busy ? R.string.stop_recognizing : R.string.speak));
         speaking.setTextColor(getColor(busy ? R.color.ink : R.color.warn));
         // Of many words the latest are shown, of a long problem the beginning
         speaking.setGravity(busy ? Gravity.BOTTOM : Gravity.TOP);
@@ -188,8 +183,8 @@ public final class MainActivity extends Activity implements Engine.Watcher {
         String text = voice.problem;
         if (voice.busy()) {
             text = !voice.soFar.isEmpty() ? voice.soFar
-                    : voice.state == Voice.State.LISTENING ? "正在听…点发送直接发出，点方块先看文字"
-                    : voice.sending() ? "正在识别，好了就发出…" : "正在识别…";
+                    : getString(voice.state == Voice.State.LISTENING ? R.string.listening
+                    : voice.sending() ? R.string.recognizing_to_send : R.string.recognizing);
         }
         if (!text.contentEquals(speaking.getText())) speaking.setText(text);
     }
@@ -214,7 +209,7 @@ public final class MainActivity extends Activity implements Engine.Watcher {
     }
 
     private void showStatus() {
-        status.setText(Ui.describe(engine));
+        status.setText(Ui.describe(engine, getResources()));
         boolean lost = engine.choiceNeeded() || engine.missed && engine.pcAddress().isEmpty();
         int color = getColor(engine.pcSeen() ? R.color.accent : lost ? R.color.warn : R.color.quiet);
         status.setCompoundDrawableTintList(ColorStateList.valueOf(color));
@@ -231,17 +226,17 @@ public final class MainActivity extends Activity implements Engine.Watcher {
             String language = chips.get(i);
             TextView chip = (TextView) row.getChildAt(i);
             boolean chosen = language.equals(engine.store.target());
-            chip.setText(Languages.chinese(language));
+            chip.setText(Languages.shown(language, getResources()));
             chip.setSelected(chosen);
             Ui.bold(chip, chosen);
             chip.setOnClickListener(view -> choose(language));
         }
         TextView more = (TextView) row.getChildAt(chips.size());
-        more.setText("更多…");
+        more.setText(R.string.more);
         more.setSelected(false);
         Ui.bold(more, false);
-        more.setOnClickListener(view -> Ui.pick(this, "翻译成", Ui.languages(), Ui.indexOf(engine.store.target()),
-                index -> choose(Languages.ALL.get(index).code)));
+        more.setOnClickListener(view -> Ui.pick(this, R.string.translate_into, Ui.languages(getResources()),
+                Ui.indexOf(engine.store.target()), index -> choose(Languages.ALL.get(index).code)));
     }
 
     private void choose(String language) {
@@ -269,16 +264,17 @@ public final class MainActivity extends Activity implements Engine.Watcher {
         if (line.state == Line.State.WORKING) return;
         PopupMenu menu = new PopupMenu(this, row, Gravity.END);
         if (line.state == Line.State.SENT) {
-            menu.getMenu().add("再发一次").setOnMenuItemClickListener(item -> {
+            menu.getMenu().add(R.string.send_again).setOnMenuItemClickListener(item -> {
                 engine.retry(line);
                 return true;
             });
         }
-        menu.getMenu().add(line.translation.isEmpty() ? "复制" : "复制译文").setOnMenuItemClickListener(item -> {
+        int copy = line.translation.isEmpty() ? R.string.copy : R.string.copy_translation;
+        menu.getMenu().add(copy).setOnMenuItemClickListener(item -> {
             getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("", line.shown()));
             return true;
         });
-        menu.getMenu().add("改一改再发").setOnMenuItemClickListener(item -> {
+        menu.getMenu().add(R.string.edit_and_send).setOnMenuItemClickListener(item -> {
             input.setText(line.text);
             input.setSelection(input.length());
             return true;
@@ -326,12 +322,12 @@ public final class MainActivity extends Activity implements Engine.Watcher {
         private String describe(Line line) {
             switch (line.state) {
                 case WORKING:
-                    return line.target.isEmpty() || !line.translation.isEmpty() ? "发送中…"
-                            : "正在翻译成" + Languages.chinese(line.target) + "…";
+                    return line.target.isEmpty() || !line.translation.isEmpty() ? getString(R.string.sending)
+                            : getString(R.string.translating_into, Languages.shown(line.target, getResources()));
                 case SENT:
-                    return "已发出";
+                    return getString(R.string.sent);
                 default:
-                    return line.problem;
+                    return line.problem.isEmpty() ? getString(R.string.unfinished) : line.problem;
             }
         }
     }

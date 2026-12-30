@@ -6,7 +6,13 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import android.content.res.Resources;
+
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -15,6 +21,8 @@ import java.util.Collections;
 import java.util.List;
 
 /** Which models are offered, and how a service's list of them is read. */
+@RunWith(RobolectricTestRunner.class)
+@Config(qualifiers = "zh-rCN")
 public class ModelsTest {
     /** Some of those that SiliconFlow has. */
     static final String[] MIXED = {"Kwai-Kolors/Kolors", "BAAI/bge-m3", "zai-org/GLM-5.3-Flash", "Qwen/Qwen-Image",
@@ -25,6 +33,10 @@ public class ModelsTest {
         List<Object> models = new ArrayList<>();
         for (String name : names) models.add(Json.map("id", name, "object", "model", "created", 1L, "owned_by", ""));
         return Json.write(Json.map("object", "list", "data", models));
+    }
+
+    private static Resources texts() {
+        return RuntimeEnvironment.getApplication().getResources();
     }
 
     private static List<String> read(String body, boolean speech) throws Failure {
@@ -56,22 +68,22 @@ public class ModelsTest {
                 fail(read(none, false).toString());
             } catch (Failure failure) {
                 assertEquals(Failure.Why.ANSWER, failure.why);
-                assertEquals("这个服务没有给出模型列表，可以自己填模型名。", ModelPicker.explain(failure, false));
+                assertEquals("这个服务没有给出模型列表，可以自己填模型名。", ModelPicker.explain(failure, texts()));
             }
         }
     }
 
     @Test
-    public void refusalsPointToTheFieldsAbove() {
-        String[][] all = {{"401", "{\"error\":{\"message\":\"Invalid API key\"}}", "密钥不对，请先在上面检查（401）\nInvalid API key"},
+    public void refusalsAreExplained() {
+        String[][] all = {{"401", "{\"error\":{\"message\":\"Invalid API key\"}}", "密钥不对（401）\nInvalid API key"},
                 {"404", "404 page not found", "这个地址没有模型列表。请检查接口地址，或者自己填模型名。"},
-                {"500", "", "识别服务暂时出错（500）"}};
+                {"500", "", "服务暂时出错（500）"}};
         for (String[] one : all) {
             try {
                 Models.read(Integer.parseInt(one[0]), one[1].getBytes(StandardCharsets.UTF_8), true);
                 fail(one[0]);
             } catch (Failure failure) {
-                assertEquals(one[2], ModelPicker.explain(failure, true));
+                assertEquals(one[2], ModelPicker.explain(failure, texts()));
             }
         }
     }
@@ -90,10 +102,10 @@ public class ModelsTest {
     @Test
     public void theUsualModelIsOffered() {
         for (Service.Kind kind : new Service.Kind[]{Service.Kind.DEEPSEEK, Service.Kind.QWEN, Service.Kind.OPENROUTER}) {
-            assertEquals(Store.defaultModel(kind), Models.known(kind).keySet().iterator().next());
+            assertEquals(Store.defaultModel(kind), Models.known(kind, texts()).keySet().iterator().next());
         }
         for (Service.Kind kind : new Service.Kind[]{Service.Kind.INDEX, Service.Kind.OPENAI, Service.Kind.CUSTOM}) {
-            assertEquals(Collections.emptyMap(), Models.known(kind));
+            assertEquals(Collections.emptyMap(), Models.known(kind, texts()));
         }
     }
 }
